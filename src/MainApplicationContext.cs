@@ -35,7 +35,7 @@ namespace RemoteDesktopNotice
             bannerForm.WtsSessionChanged += OnWtsSessionChanged;
 
             string buildTimestampText =
-                Setting.TrayBuildTimestampCaption + "\n" + LoadBuildTimestamp() + " " + Setting.TrayBuildTimestampZone;
+                Setting.TrayBuildTimestampTitle + "\n" + LoadBuildTimestamp() + " " + Setting.TrayBuildTimestampZone;
             trayIcon = new TrayIcon(buildTimestampText);
             trayIcon.PopupOpening += OnTrayPopupOpening;
             trayIcon.ExitClicked += OnTrayExitClick;

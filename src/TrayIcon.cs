@@ -40,25 +40,25 @@ namespace RemoteDesktopNotice
 
         public void UpdateStatus(RdpSessionState state)
         {
-            string status;
+            TrayStatusDisplay status;
             switch (state)
             {
                 case RdpSessionState.NotRdp:
                 case RdpSessionState.Inactive:
-                    status = Setting.TrayStatusNotConnected;
+                    status = Setting.TrayStatus.NotConnected;
                     break;
                 case RdpSessionState.Active:
-                    status = Setting.TrayStatusConnected;
+                    status = Setting.TrayStatus.Connected;
                     break;
                 default:
-                    status = Setting.TrayStatusUnknown;
+                    status = Setting.TrayStatus.Unknown;
                     break;
             }
 
-            if (trayPopup.StatusText != status)
+            if (trayPopup.StatusText != status.Text)
             {
-                trayPopup.StatusText = status;
-                trayIcon.Text = Setting.TrayStatusTitle + "：" + status;
+                trayPopup.SetStatus(status);
+                trayIcon.Text = Setting.TrayStatusTitle + "：" + status.Text;
             }
         }
 

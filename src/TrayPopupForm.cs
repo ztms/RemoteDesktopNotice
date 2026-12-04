@@ -97,7 +97,12 @@ namespace RemoteDesktopNotice
         public string StatusText
         {
             get { return statusValueLabel.Text; }
-            set { statusValueLabel.Text = value; }
+        }
+
+        public void SetStatus(TrayStatusDisplay status)
+        {
+            statusValueLabel.Text = status.Text;
+            statusValueLabel.ForeColor = status.Color;
         }
 
         public void ShowAtCursor()
