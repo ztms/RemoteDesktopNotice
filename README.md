@@ -1,6 +1,6 @@
 # Remote Desktop Notice
 
-Windowsリモートデスクトップ接続先のPCを誤ってシャットダウンしないよう注意喚起するユーティリティです。
+Windowsリモートデスクトップ接続先PCをうっかりシャットダウンしないよう注意喚起するユーティリティです。
 
 ![Remote Desktop Notice banner](assets/Banner.png)
 
@@ -37,4 +37,4 @@ Windows 11 Pro 64-bit
 
 ## ライセンス
 
-このリポジトリの著作物は、特記がない限り [CC0 1.0 Universal](./LICENSE) に基づき公開します。
+[CC0 1.0 Universal](./LICENSE)
