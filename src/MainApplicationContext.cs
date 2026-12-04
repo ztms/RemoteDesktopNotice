@@ -137,27 +137,38 @@ namespace RemoteDesktopNotice
                 return;
             }
 
-            bool isStartupTopMostActive = IsStartupTopMostActive();
+            bannerForm.ApplyZOrder(ShouldBannerBeTopMost());
+        }
+
+        private bool ShouldBannerBeTopMost()
+        {
+            if (trayIcon.IsPopupVisible)
+            {
+                return false;
+            }
+
+            if (IsStartupTopMostActive())
+            {
+                return true;
+            }
+
             LASTINPUTINFO lastInputInfo = new LASTINPUTINFO();
             lastInputInfo.cbSize = (uint)Marshal.SizeOf(typeof(LASTINPUTINFO));
 
             if (!GetLastInputInfo(ref lastInputInfo))
             {
-                bannerForm.ApplyZOrder(isStartupTopMostActive);
-
                 if (!hasReportedInputInfoError)
                 {
                     System.Diagnostics.Trace.WriteLine(new Win32Exception(Marshal.GetLastWin32Error()).Message);
                     hasReportedInputInfoError = true;
                 }
 
-                return;
+                return false;
             }
 
             hasReportedInputInfoError = false;
             uint idleMilliseconds = unchecked((uint)Environment.TickCount - lastInputInfo.dwTime);
-            bool shouldBeTopMost = isStartupTopMostActive || idleMilliseconds >= AppSettings.IdleTopMostDelayMilliseconds;
-            bannerForm.ApplyZOrder(shouldBeTopMost);
+            return idleMilliseconds >= AppSettings.IdleTopMostDelayMilliseconds;
         }
 
         private bool IsStartupTopMostActive()
@@ -200,7 +211,12 @@ namespace RemoteDesktopNotice
 
             if (state == RdpSessionState.Active)
             {
-                bannerForm.ShowBanner(IsStartupTopMostActive());
+                bool wasVisible = bannerForm.Visible;
+                bannerForm.ShowBanner();
+                if (!wasVisible)
+                {
+                    bannerForm.ApplyZOrder(ShouldBannerBeTopMost());
+                }
             }
             else
             {

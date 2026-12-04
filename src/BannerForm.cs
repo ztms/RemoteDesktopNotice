@@ -64,7 +64,7 @@ namespace RemoteDesktopNotice
             get { return true; }
         }
 
-        public void ShowBanner(bool topMost)
+        public void ShowBanner()
         {
             PositionBanner();
 
@@ -72,8 +72,6 @@ namespace RemoteDesktopNotice
             {
                 Show();
             }
-
-            ApplyZOrder(topMost);
         }
 
         public void HideBanner()
