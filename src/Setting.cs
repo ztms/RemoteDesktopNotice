@@ -18,6 +18,8 @@ class Setting
     public const uint StartupTopMostDurationMilliseconds = 2000;
     public const uint IdleTopMostDelayMilliseconds = 10000;
     public const int SessionPollIntervalMilliseconds = 2000;
+    public const int SessionRetryIntervalMilliseconds = 300;
+    public const int SessionRetryCountMax = 3;
     public const int InputCheckIntervalMilliseconds = 100;
     public const int BannerEdgeMarginPixels = 8;
 }

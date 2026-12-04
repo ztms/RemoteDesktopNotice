@@ -42,7 +42,7 @@ class MainApplicationContext : ApplicationContext
         pollTimer.Tick += OnPollTimerTick;
 
         retryTimer = new Timer();
-        retryTimer.Interval = RdpSessionMonitor.RetryIntervalMilliseconds;
+        retryTimer.Interval = Setting.SessionRetryIntervalMilliseconds;
         retryTimer.Tick += OnRetryTimerTick;
 
         inputTimer = new Timer();
@@ -191,7 +191,7 @@ class MainApplicationContext : ApplicationContext
 
         if (state == RdpSessionState.Unknown)
         {
-            if (retryCount < RdpSessionMonitor.MaximumRetryCount)
+            if (retryCount < Setting.SessionRetryCountMax)
             {
                 retryCount++;
                 retryTimer.Start();

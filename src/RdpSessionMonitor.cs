@@ -9,9 +9,6 @@ class RdpSessionMonitor
     const int WTS_ACTIVE = 0;
     const int WTS_RDP_PROTOCOL = 2;
 
-    public const int RetryIntervalMilliseconds = 300;
-    public const int MaximumRetryCount = 3;
-
     public static RdpSessionState GetState()
     {
         uint sessionId;
