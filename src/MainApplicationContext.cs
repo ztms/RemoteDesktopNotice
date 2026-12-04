@@ -277,12 +277,10 @@ namespace RemoteDesktopNotice
         }
 
         [DllImport("wtsapi32.dll", SetLastError = true)]
-        private static extern bool WTSRegisterSessionNotification(
-            IntPtr windowHandle, int flags);
+        private static extern bool WTSRegisterSessionNotification(IntPtr windowHandle, int flags);
 
         [DllImport("wtsapi32.dll", SetLastError = true)]
-        private static extern bool WTSUnRegisterSessionNotification(
-            IntPtr windowHandle);
+        private static extern bool WTSUnRegisterSessionNotification(IntPtr windowHandle);
 
         [StructLayout(LayoutKind.Sequential)]
         private struct LASTINPUTINFO
@@ -295,11 +293,9 @@ namespace RemoteDesktopNotice
         private static extern bool GetLastInputInfo(ref LASTINPUTINFO lastInputInfo);
 
         [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-        private static extern bool ShutdownBlockReasonCreate(
-            IntPtr windowHandle, string reason);
+        private static extern bool ShutdownBlockReasonCreate(IntPtr windowHandle, string reason);
 
         [DllImport("user32.dll", SetLastError = true)]
-        private static extern bool ShutdownBlockReasonDestroy(
-            IntPtr windowHandle);
+        private static extern bool ShutdownBlockReasonDestroy(IntPtr windowHandle);
     }
 }

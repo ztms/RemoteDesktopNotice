@@ -101,8 +101,7 @@ namespace RemoteDesktopNotice
         }
 
         [DllImport("kernel32.dll", SetLastError = true)]
-        private static extern bool ProcessIdToSessionId(
-            uint processId, out uint sessionId);
+        private static extern bool ProcessIdToSessionId(uint processId, out uint sessionId);
 
         [DllImport("wtsapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
         private static extern bool WTSQuerySessionInformation(
