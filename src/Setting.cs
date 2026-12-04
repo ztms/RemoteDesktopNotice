@@ -1,38 +1,23 @@
 using System.Drawing;
 
-namespace RemoteDesktopNotice
+class Setting
 {
-    internal static class Setting
-    {
-        internal const BannerPositionMode BannerPosition = BannerPositionMode.BottomCenter;
-        internal const string ForceRdpArgument = "--force-rdp";
-        internal const string ShutdownBlockReason = "本当にシャットダウンしますか？";
-        internal const string TrayBuildTimestampTitle = "built at";
-        internal const string TrayBuildTimestampZone = "UTC";
-        internal const string TrayStatusTitle = "リモートデスクトップ";
-        internal static class TrayStatus
-        {
-            internal static readonly TrayStatusDisplay NotConnected = new TrayStatusDisplay("未接続", SystemColors.GrayText);
-            internal static readonly TrayStatusDisplay Connected = new TrayStatusDisplay("接続中", Color.ForestGreen);
-            internal static readonly TrayStatusDisplay Unknown = new TrayStatusDisplay("不明", Color.Firebrick);
-        }
-        internal const string TrayExitButtonText = "監視を終了する";
-        internal const uint StartupTopMostDurationMilliseconds = 2000;
-        internal const uint IdleTopMostDelayMilliseconds = 10000;
-        internal const int SessionPollIntervalMilliseconds = 2000;
-        internal const int InputCheckIntervalMilliseconds = 100;
-        internal const int BannerEdgeMarginPixels = 8;
-    }
-
-    internal sealed class TrayStatusDisplay
-    {
-        internal readonly string Text;
-        internal readonly Color Color;
-
-        internal TrayStatusDisplay(string text, Color color)
-        {
-            Text = text;
-            Color = color;
-        }
-    }
+    public const BannerPositionMode BannerPosition = BannerPositionMode.BottomCenter;
+    public const string ForceRdpArgument = "--force-rdp";
+    public const string ShutdownBlockReason = "本当にシャットダウンしますか？";
+    public const string TrayBuildTimestampTitle = "built at";
+    public const string TrayBuildTimestampZone = "UTC";
+    public const string TrayStatusTitle = "リモートデスクトップ";
+    public const string TrayStatus_NotConnected_Text = "未接続";
+    public static Color TrayStatus_NotConnected_Color = SystemColors.GrayText;
+    public const string TrayStatus_Connected_Text = "接続中";
+    public static Color TrayStatus_Connected_Color = Color.ForestGreen;
+    public const string TrayStatus_Unknown_Text = "不明";
+    public static Color TrayStatus_Unknown_Color = Color.Firebrick;
+    public const string TrayExitButtonText = "監視を終了する";
+    public const uint StartupTopMostDurationMilliseconds = 2000;
+    public const uint IdleTopMostDelayMilliseconds = 10000;
+    public const int SessionPollIntervalMilliseconds = 2000;
+    public const int InputCheckIntervalMilliseconds = 100;
+    public const int BannerEdgeMarginPixels = 8;
 }

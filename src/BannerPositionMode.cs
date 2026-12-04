@@ -1,9 +1,6 @@
-namespace RemoteDesktopNotice
+enum BannerPositionMode
 {
-    internal enum BannerPositionMode
-    {
-        BottomCenter,
-        TopCenter,
-        Center
-    }
+    BottomCenter,
+    TopCenter,
+    Center
 }

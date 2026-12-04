@@ -1,10 +1,7 @@
-namespace RemoteDesktopNotice
+enum RdpSessionState
 {
-    internal enum RdpSessionState
-    {
-        Unknown,
-        NotRdp,
-        Inactive,
-        Active
-    }
+    Unknown,
+    NotRdp,
+    Inactive,
+    Active
 }

@@ -2,95 +2,96 @@ using System;
 using System.Drawing;
 using System.Windows.Forms;
 
-namespace RemoteDesktopNotice
+class TrayIcon : IDisposable
 {
-    internal sealed class TrayIcon : IDisposable
+    Icon appIcon;
+    NotifyIcon icon;
+    TrayPopupForm popup;
+
+    public event EventHandler PopupOpening;
+    public event EventHandler ExitClicked;
+
+    public TrayIcon(string timestampText)
     {
-        private readonly Icon trayIconImage;
-        private readonly NotifyIcon trayIcon;
-        private readonly TrayPopupForm trayPopup;
-
-        public event EventHandler PopupOpening;
-        public event EventHandler ExitClicked;
-
-        public TrayIcon(string buildTimestampText)
+        appIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+        popup = new TrayPopupForm(timestampText);
+        popup.ExitClicked += delegate
         {
-            trayIconImage = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-            trayPopup = new TrayPopupForm(buildTimestampText);
-            trayPopup.ExitClicked += delegate
+            EventHandler handler = ExitClicked;
+            if (handler != null)
             {
-                EventHandler handler = ExitClicked;
-                if (handler != null)
-                {
-                    handler(this, EventArgs.Empty);
-                }
-            };
+                handler(this, EventArgs.Empty);
+            }
+        };
 
-            trayIcon = new NotifyIcon();
-            trayIcon.Icon = trayIconImage;
-            trayIcon.MouseUp += OnTrayIconMouseUp;
-            UpdateStatus(RdpSessionState.Unknown);
-            trayIcon.Visible = true;
+        icon = new NotifyIcon();
+        icon.Icon = appIcon;
+        icon.MouseUp += OnIconMouseUp;
+        UpdateStatus(RdpSessionState.Unknown);
+        icon.Visible = true;
+    }
+
+    public bool IsPopupVisible
+    {
+        get { return popup.Visible; }
+    }
+
+    public void UpdateStatus(RdpSessionState state)
+    {
+        string statusText;
+        Color statusColor;
+        switch (state)
+        {
+            case RdpSessionState.NotRdp:
+            case RdpSessionState.Inactive:
+                statusText = Setting.TrayStatus_NotConnected_Text;
+                statusColor = Setting.TrayStatus_NotConnected_Color;
+                break;
+            case RdpSessionState.Active:
+                statusText = Setting.TrayStatus_Connected_Text;
+                statusColor = Setting.TrayStatus_Connected_Color;
+                break;
+            default:
+                statusText = Setting.TrayStatus_Unknown_Text;
+                statusColor = Setting.TrayStatus_Unknown_Color;
+                break;
         }
 
-        public bool IsPopupVisible
+        if (popup.StatusText != statusText)
         {
-            get { return trayPopup.Visible; }
+            popup.SetStatus(statusText, statusColor);
+            icon.Text = Setting.TrayStatusTitle + "：" + statusText;
+        }
+    }
+
+    void OnIconMouseUp(object sender, MouseEventArgs e)
+    {
+        if (e.Button != MouseButtons.Right && e.Button != MouseButtons.Left)
+        {
+            return;
         }
 
-        public void UpdateStatus(RdpSessionState state)
+        EventHandler handler = PopupOpening;
+        if (handler != null)
         {
-            TrayStatusDisplay status;
-            switch (state)
-            {
-                case RdpSessionState.NotRdp:
-                case RdpSessionState.Inactive:
-                    status = Setting.TrayStatus.NotConnected;
-                    break;
-                case RdpSessionState.Active:
-                    status = Setting.TrayStatus.Connected;
-                    break;
-                default:
-                    status = Setting.TrayStatus.Unknown;
-                    break;
-            }
-
-            if (trayPopup.StatusText != status.Text)
-            {
-                trayPopup.SetStatus(status);
-                trayIcon.Text = Setting.TrayStatusTitle + "：" + status.Text;
-            }
+            handler(this, EventArgs.Empty);
         }
 
-        private void OnTrayIconMouseUp(object sender, MouseEventArgs e)
+        if (popup.Visible)
         {
-            if (e.Button != MouseButtons.Right && e.Button != MouseButtons.Left)
-            {
-                return;
-            }
-
-            EventHandler openingHandler = PopupOpening;
-            if (openingHandler != null)
-            {
-                openingHandler(this, EventArgs.Empty);
-            }
-
-            if (trayPopup.Visible)
-            {
-                trayPopup.Hide();
-            }
-            else
-            {
-                trayPopup.ShowAtCursor();
-            }
+            popup.Hide();
         }
-
-        public void Dispose()
+        else
         {
-            trayIcon.Visible = false;
-            trayIcon.Dispose();
-            trayIconImage.Dispose();
-            trayPopup.Dispose();
+            popup.ShowAtCursor();
         }
+    }
+
+    public void Dispose()
+    {
+        icon.Visible = false;
+        icon.Dispose();
+        appIcon.Dispose();
+        popup.Dispose();
     }
 }
