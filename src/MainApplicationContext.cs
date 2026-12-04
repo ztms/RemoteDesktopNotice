@@ -35,13 +35,13 @@ namespace RemoteDesktopNotice
             bannerForm.WtsSessionChanged += OnWtsSessionChanged;
 
             string buildTimestampText =
-                AppSettings.TrayBuildTimestampCaption + "\n" + LoadBuildTimestamp() + " " + AppSettings.TrayBuildTimestampZone;
+                Setting.TrayBuildTimestampCaption + "\n" + LoadBuildTimestamp() + " " + Setting.TrayBuildTimestampZone;
             trayIcon = new TrayIcon(buildTimestampText);
             trayIcon.PopupOpening += OnTrayPopupOpening;
             trayIcon.ExitClicked += OnTrayExitClick;
 
             pollTimer = new Timer();
-            pollTimer.Interval = AppSettings.SessionPollIntervalMilliseconds;
+            pollTimer.Interval = Setting.SessionPollIntervalMilliseconds;
             pollTimer.Tick += OnPollTimerTick;
 
             retryTimer = new Timer();
@@ -49,7 +49,7 @@ namespace RemoteDesktopNotice
             retryTimer.Tick += OnRetryTimerTick;
 
             inputTimer = new Timer();
-            inputTimer.Interval = AppSettings.InputCheckIntervalMilliseconds;
+            inputTimer.Interval = Setting.InputCheckIntervalMilliseconds;
             inputTimer.Tick += OnInputTimerTick;
 
             StartMonitoring();
@@ -168,13 +168,13 @@ namespace RemoteDesktopNotice
 
             hasReportedInputInfoError = false;
             uint idleMilliseconds = unchecked((uint)Environment.TickCount - lastInputInfo.dwTime);
-            return idleMilliseconds >= AppSettings.IdleTopMostDelayMilliseconds;
+            return idleMilliseconds >= Setting.IdleTopMostDelayMilliseconds;
         }
 
         private bool IsStartupTopMostActive()
         {
             uint elapsedSinceStartup = unchecked((uint)Environment.TickCount - startupTickCount);
-            return elapsedSinceStartup < AppSettings.StartupTopMostDurationMilliseconds;
+            return elapsedSinceStartup < Setting.StartupTopMostDurationMilliseconds;
         }
 
         private void RefreshRdpState()
@@ -230,7 +230,7 @@ namespace RemoteDesktopNotice
             {
                 if (!shutdownBlockReasonRegistered)
                 {
-                    shutdownBlockReasonRegistered = ShutdownBlockReasonCreate(bannerForm.Handle, AppSettings.ShutdownBlockReason);
+                    shutdownBlockReasonRegistered = ShutdownBlockReasonCreate(bannerForm.Handle, Setting.ShutdownBlockReason);
                 }
             }
             else if ((state == RdpSessionState.Inactive || state == RdpSessionState.NotRdp) &&

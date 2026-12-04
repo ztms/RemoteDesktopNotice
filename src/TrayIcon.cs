@@ -45,20 +45,20 @@ namespace RemoteDesktopNotice
             {
                 case RdpSessionState.NotRdp:
                 case RdpSessionState.Inactive:
-                    status = AppSettings.TrayStatusNotConnected;
+                    status = Setting.TrayStatusNotConnected;
                     break;
                 case RdpSessionState.Active:
-                    status = AppSettings.TrayStatusConnected;
+                    status = Setting.TrayStatusConnected;
                     break;
                 default:
-                    status = AppSettings.TrayStatusUnknown;
+                    status = Setting.TrayStatusUnknown;
                     break;
             }
 
             if (trayPopup.StatusText != status)
             {
                 trayPopup.StatusText = status;
-                trayIcon.Text = AppSettings.TrayStatusTitle + "：" + status;
+                trayIcon.Text = Setting.TrayStatusTitle + "：" + status;
             }
         }
 

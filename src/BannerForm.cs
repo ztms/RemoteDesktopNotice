@@ -192,7 +192,7 @@ namespace RemoteDesktopNotice
 
             Rectangle area = screen.WorkingArea;
             int x = area.Left + (area.Width - Width) / 2;
-            int y = CalculateBannerTop(AppSettings.BannerPosition, area, Height);
+            int y = CalculateBannerTop(Setting.BannerPosition, area, Height);
 
             Location = new Point(x, y);
         }
@@ -202,9 +202,9 @@ namespace RemoteDesktopNotice
             switch (position)
             {
                 case BannerPositionMode.BottomCenter:
-                    return area.Bottom - bannerHeight - AppSettings.BannerEdgeMarginPixels;
+                    return area.Bottom - bannerHeight - Setting.BannerEdgeMarginPixels;
                 case BannerPositionMode.TopCenter:
-                    return area.Top + AppSettings.BannerEdgeMarginPixels;
+                    return area.Top + Setting.BannerEdgeMarginPixels;
                 case BannerPositionMode.Center:
                     return area.Top + (area.Height - bannerHeight) / 2;
                 default:

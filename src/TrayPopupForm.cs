@@ -32,7 +32,7 @@ namespace RemoteDesktopNotice
 
             Label statusTitleLabel = new Label();
             statusTitleLabel.AutoSize = true;
-            statusTitleLabel.Text = AppSettings.TrayStatusTitle;
+            statusTitleLabel.Text = Setting.TrayStatusTitle;
             statusTitleLabel.ForeColor = SystemColors.GrayText;
             statusTitleLabel.TextAlign = ContentAlignment.MiddleCenter;
             statusTitleLabel.Anchor = AnchorStyles.None;
@@ -55,7 +55,7 @@ namespace RemoteDesktopNotice
             buildTimestampLabel.Margin = new Padding(0, 0, 0, 12);
 
             Button exitButton = new Button();
-            exitButton.Text = AppSettings.TrayExitButtonText;
+            exitButton.Text = Setting.TrayExitButtonText;
             exitButton.AutoSize = true;
             exitButton.Padding = new Padding(10, 2, 10, 2);
             exitButton.MinimumSize = new Size(120, 28);

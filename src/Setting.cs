@@ -1,6 +1,6 @@
 namespace RemoteDesktopNotice
 {
-    internal static class AppSettings
+    internal static class Setting
     {
         internal const BannerPositionMode BannerPosition = BannerPositionMode.BottomCenter;
         internal const string ForceRdpArgument = "--force-rdp";

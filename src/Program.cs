@@ -13,14 +13,14 @@ namespace RemoteDesktopNotice
         {
             bool forceRdp =
                 args.Length == 1 &&
-                string.Equals(args[0], AppSettings.ForceRdpArgument, StringComparison.OrdinalIgnoreCase);
+                string.Equals(args[0], Setting.ForceRdpArgument, StringComparison.OrdinalIgnoreCase);
 
             if (args.Length > 0 && !forceRdp)
             {
                 MessageBox.Show(
                     "使用方法: " +
                     Path.GetFileName(Application.ExecutablePath) +
-                    " [" + AppSettings.ForceRdpArgument + "]",
+                    " [" + Setting.ForceRdpArgument + "]",
                     "起動オプション",
                     MessageBoxButtons.OK,
                     MessageBoxIcon.Information);
