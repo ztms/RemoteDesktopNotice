@@ -156,18 +156,20 @@ class BannerForm : Form
 
     protected override void WndProc(ref Message m)
     {
-        if (m.Msg == WM_QUERYENDSESSION &&
-            (m.LParam.ToInt64() & (ENDSESSION_CLOSEAPP | ENDSESSION_LOGOFF)) == 0)
+        if (m.Msg == WM_QUERYENDSESSION)
         {
-            Action<CancelEventArgs> handler = ShutdownOrRestartRequested;
-            if (handler != null)
+            if ((m.LParam.ToInt64() & (ENDSESSION_CLOSEAPP | ENDSESSION_LOGOFF)) == 0)
             {
-                var args = new CancelEventArgs(false);
-                handler(args);
-                if (args.Cancel)
+                Action<CancelEventArgs> handler = ShutdownOrRestartRequested;
+                if (handler != null)
                 {
-                    m.Result = IntPtr.Zero;
-                    return;
+                    var args = new CancelEventArgs(false);
+                    handler(args);
+                    if (args.Cancel)
+                    {
+                        m.Result = IntPtr.Zero;
+                        return;
+                    }
                 }
             }
         }

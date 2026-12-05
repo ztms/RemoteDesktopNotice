@@ -10,8 +10,6 @@ class Setting
     public class TerminalSession
     {
         public const int PollMilliseconds = 2000;
-        public const int RetryMilliseconds = 500;
-        public const int RetryCountMax = 3;
     }
     public class Banner
     {

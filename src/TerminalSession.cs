@@ -11,11 +11,8 @@ class TerminalSession : IDisposable
     const int WTS_RDP_PROTOCOL = 2;
 
     bool forceRemote;
-    bool hasSeenRemoteSession;
-    int retryCount;
-    TerminalSessionState lastKnownState = TerminalSessionState.Unknown;
     Timer pollTimer;
-    Timer retryTimer;
+    TerminalSessionState lastKnownState = TerminalSessionState.Unknown;
 
     public event Action<TerminalSessionState> StateUpdated;
 
@@ -27,30 +24,23 @@ class TerminalSession : IDisposable
         pollTimer.Interval = Setting.TerminalSession.PollMilliseconds;
         pollTimer.Tick += OnPollTimerTick;
 
-        retryTimer = new Timer();
-        retryTimer.Interval = Setting.TerminalSession.RetryMilliseconds;
-        retryTimer.Tick += OnRetryTimerTick;
-
         pollTimer.Start();
-    }
-
-    public TerminalSessionState LastKnownState
-    {
-        get { return lastKnownState; }
     }
 
     public void UpdateState()
     {
-        if (!retryTimer.Enabled)
+        TerminalSessionState state = GetLatestState();
+        Action<TerminalSessionState> handler = StateUpdated;
+        if (handler != null)
         {
-            retryCount = 0;
-            RefreshState();
+            handler(state);
         }
     }
 
-    public TerminalSessionState GetCurrentState()
+    public TerminalSessionState GetLatestState()
     {
-        TerminalSessionState state = ReadState();
+        TerminalSessionState state = forceRemote ? TerminalSessionState.ActiveRemote : GetSystemState();
+
         if (state != TerminalSessionState.Unknown)
         {
             lastKnownState = state;
@@ -59,59 +49,27 @@ class TerminalSession : IDisposable
         return state;
     }
 
-    void OnPollTimerTick(object sender, EventArgs e)
+    public bool ShouldBlockShutdown(TerminalSessionState state)
     {
-        if (!retryTimer.Enabled)
+        if (state == TerminalSessionState.ActiveRemote)
         {
-            retryCount = 0;
-            RefreshState();
-        }
-    }
-
-    void OnRetryTimerTick(object sender, EventArgs e)
-    {
-        retryTimer.Stop();
-        RefreshState();
-    }
-
-    void RefreshState()
-    {
-        TerminalSessionState state = ReadState();
-
-        if (state == TerminalSessionState.ActiveRemote || state == TerminalSessionState.InactiveRemote)
-        {
-            hasSeenRemoteSession = true;
-        }
-        else if (state == TerminalSessionState.NotRemote && hasSeenRemoteSession)
-        {
-            state = TerminalSessionState.InactiveRemote;
+            return true;
         }
 
         if (state == TerminalSessionState.Unknown)
         {
-            if (retryCount < Setting.TerminalSession.RetryCountMax)
+            if (lastKnownState == TerminalSessionState.ActiveRemote)
             {
-                retryCount++;
-                retryTimer.Start();
+                return true;
             }
         }
-        else
-        {
-            retryCount = 0;
-            retryTimer.Stop();
-            lastKnownState = state;
-        }
 
-        Action<TerminalSessionState> handler = StateUpdated;
-        if (handler != null)
-        {
-            handler(state);
-        }
+        return false;
     }
 
-    TerminalSessionState ReadState()
+    void OnPollTimerTick(object sender, EventArgs e)
     {
-        return forceRemote ? TerminalSessionState.ActiveRemote : GetSystemState();
+        UpdateState();
     }
 
     static TerminalSessionState GetSystemState()
@@ -204,8 +162,6 @@ class TerminalSession : IDisposable
     {
         pollTimer.Stop();
         pollTimer.Dispose();
-        retryTimer.Stop();
-        retryTimer.Dispose();
     }
 
     [DllImport("kernel32.dll", SetLastError = true)]

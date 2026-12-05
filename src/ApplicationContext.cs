@@ -45,14 +45,9 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
 
     void OnShutdownOrRestartRequested(CancelEventArgs e)
     {
-        TerminalSessionState state = session.GetCurrentState();
+        TerminalSessionState state = session.GetLatestState();
 
-        bool isActiveRemote =
-            state == TerminalSessionState.ActiveRemote ||
-            (state == TerminalSessionState.Unknown &&
-                session.LastKnownState == TerminalSessionState.ActiveRemote);
-
-        if (isActiveRemote)
+        if (session.ShouldBlockShutdown(state))
         {
             UpdateShutdownBlockReason(TerminalSessionState.ActiveRemote);
             e.Cancel = true;
