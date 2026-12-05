@@ -48,7 +48,7 @@ class TerminalSession : IDisposable
         return state;
     }
 
-    public bool ShouldBlockShutdown(TerminalSessionState state)
+    public bool StateShouldBlockShutdown(TerminalSessionState state)
     {
         if (state == TerminalSessionState.ActiveRemote)
         {
