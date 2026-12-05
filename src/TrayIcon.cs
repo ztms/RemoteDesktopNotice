@@ -11,10 +11,10 @@ class TrayIcon : IDisposable
     public event Action PopupOpening;
     public event Action ExitClicked;
 
-    public TrayIcon(string buildTimestamp)
+    public TrayIcon()
     {
         appIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        popup = new TrayPopupForm(buildTimestamp);
+        popup = new TrayPopupForm();
         popup.ExitClicked += delegate
         {
             Action handler = ExitClicked;

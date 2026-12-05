@@ -1,9 +1,12 @@
 using System;
 using System.Drawing;
+using System.IO;
 using System.Windows.Forms;
 
 class TrayPopupForm : Form
 {
+    const string BuildTimestampResourceName = "BuildTimestamp";
+
     Label statusValue;
     Font baseFont;
     Font statusValueFont;
@@ -11,7 +14,7 @@ class TrayPopupForm : Form
 
     public event Action ExitClicked;
 
-    public TrayPopupForm(string buildTimestamp)
+    public TrayPopupForm()
     {
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = false;
@@ -46,7 +49,7 @@ class TrayPopupForm : Form
         var timestampLabel = new Label();
         timestampLabel.AutoSize = true;
         timestampLabel.Font = timestampFont;
-        timestampLabel.Text = string.Format(Setting.Tray.BuildTimestampFormat, buildTimestamp);
+        timestampLabel.Text = string.Format(Setting.Tray.BuildTimestampFormat, LoadBuildTimestamp());
         timestampLabel.ForeColor = SystemColors.GrayText;
         timestampLabel.TextAlign = ContentAlignment.MiddleCenter;
         timestampLabel.Anchor = AnchorStyles.None;
@@ -152,5 +155,27 @@ class TrayPopupForm : Form
             timestampFont.Dispose();
         }
         base.Dispose(disposing);
+    }
+
+    static string LoadBuildTimestamp()
+    {
+        Stream timestampStream = typeof(TrayPopupForm).Assembly.GetManifestResourceStream(BuildTimestampResourceName);
+
+        if (timestampStream == null)
+        {
+            throw new InvalidDataException("ビルド日時リソースが見つかりません: " + BuildTimestampResourceName);
+        }
+
+        using (timestampStream)
+        using (var reader = new StreamReader(timestampStream))
+        {
+            string timestamp = reader.ReadToEnd();
+            if (string.IsNullOrWhiteSpace(timestamp))
+            {
+                throw new InvalidDataException("ビルド日時リソースが空です。");
+            }
+
+            return timestamp;
+        }
     }
 }

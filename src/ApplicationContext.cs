@@ -1,13 +1,10 @@
 using System;
 using System.ComponentModel;
-using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
 class ApplicationContext : System.Windows.Forms.ApplicationContext
 {
-    const string BuildTimestampResourceName = "BuildTimestamp";
-
     TrayIcon tray;
     BannerForm banner;
     TerminalSession session;
@@ -15,7 +12,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
 
     public ApplicationContext(bool forceRemote)
     {
-        tray = new TrayIcon(LoadBuildTimestamp());
+        tray = new TrayIcon();
         tray.PopupOpening += OnTrayPopupOpening;
         tray.ExitClicked += OnTrayExitClicked;
 
@@ -104,28 +101,6 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
                     shutdownBlockReasonRegistered = false;
                 }
                 break;
-        }
-    }
-
-    static string LoadBuildTimestamp()
-    {
-        Stream timestampStream = typeof(ApplicationContext).Assembly.GetManifestResourceStream(BuildTimestampResourceName);
-
-        if (timestampStream == null)
-        {
-            throw new InvalidDataException("ビルド日時リソースが見つかりません: " + BuildTimestampResourceName);
-        }
-
-        using (timestampStream)
-        using (var reader = new StreamReader(timestampStream))
-        {
-            string timestamp = reader.ReadToEnd();
-            if (string.IsNullOrWhiteSpace(timestamp))
-            {
-                throw new InvalidDataException("ビルド日時リソースが空です。");
-            }
-
-            return timestamp;
         }
     }
 
