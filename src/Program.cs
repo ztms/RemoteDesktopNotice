@@ -6,10 +6,12 @@ class Program
 {
     const string MutexName = @"Local\xtMSdFY9CYntKzgQ";
 
+    static bool forceRemote = false;
+    public static bool IsForceRemote() { return forceRemote; }
+
     [STAThread]
     static void Main(string[] args)
     {
-        var forceRemote = false;
         if (args.Length == 1)
         {
             forceRemote = string.Equals(args[0], Setting.App.ForceRemote, StringComparison.OrdinalIgnoreCase);
@@ -37,7 +39,7 @@ class Program
             ApplicationContext context;
             try
             {
-                context = new ApplicationContext(forceRemote);
+                context = new ApplicationContext();
             }
             catch (InvalidDataException exception)
             {

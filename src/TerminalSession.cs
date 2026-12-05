@@ -10,16 +10,13 @@ class TerminalSession : IDisposable
     const int WTS_ACTIVE = 0;
     const int WTS_RDP_PROTOCOL = 2;
 
-    bool forceRemote;
     Timer pollTimer;
     TerminalSessionState lastKnownState = TerminalSessionState.Unknown;
 
     public event Action<TerminalSessionState> StateUpdated;
 
-    public TerminalSession(bool forceRemote)
+    public TerminalSession()
     {
-        this.forceRemote = forceRemote;
-
         pollTimer = new Timer();
         pollTimer.Interval = Setting.TerminalSession.PollMilliseconds;
         pollTimer.Tick += OnPollTimerTick;
@@ -38,7 +35,7 @@ class TerminalSession : IDisposable
 
     public TerminalSessionState GetFreshState()
     {
-        TerminalSessionState state = forceRemote ? TerminalSessionState.ActiveRemote : GetSystemState();
+        TerminalSessionState state = Program.IsForceRemote() ? TerminalSessionState.ActiveRemote : GetSystemState();
 
         if (state != TerminalSessionState.Unknown)
         {

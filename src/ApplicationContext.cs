@@ -10,7 +10,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
     TerminalSession session;
     bool shutdownBlockReasonRegistered;
 
-    public ApplicationContext(bool forceRemote)
+    public ApplicationContext()
     {
         tray = new TrayIcon();
         tray.PopupOpening += OnTrayPopupOpening;
@@ -20,7 +20,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
         banner.ShutdownOrRestartRequested += OnShutdownOrRestartRequested;
         banner.WtsSessionChanged += OnWtsSessionChanged;
 
-        session = new TerminalSession(forceRemote);
+        session = new TerminalSession();
         session.StateUpdated += OnSessionStateUpdated;
         session.UpdateState();
     }
