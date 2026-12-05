@@ -39,7 +39,7 @@ class TerminalSession : IDisposable
         get { return lastKnownState; }
     }
 
-    public void RefreshNow()
+    public void UpdateState()
     {
         if (!retryTimer.Enabled)
         {

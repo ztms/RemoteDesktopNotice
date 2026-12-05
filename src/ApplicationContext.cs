@@ -8,49 +8,49 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
 {
     const string BuildTimestampResourceName = "RemoteDesktopNotice.BuildTimestamp";
 
-    BannerForm bannerForm;
-    TrayIcon trayIcon;
-    TerminalSession terminalSession;
+    TrayIcon tray;
+    BannerForm banner;
+    TerminalSession session;
     bool shutdownBlockReasonRegistered;
 
     public ApplicationContext(bool forceRemote)
     {
-        trayIcon = new TrayIcon("built at\n" + LoadBuildTimestamp() + " UTC");
-        trayIcon.PopupOpening += OnPopupOpening;
-        trayIcon.ExitClicked += OnExitClick;
+        tray = new TrayIcon("built at\n" + LoadBuildTimestamp() + " UTC");
+        tray.PopupOpening += OnTrayPopupOpening;
+        tray.ExitClicked += OnTrayExitClicked;
 
-        bannerForm = new BannerForm(delegate { return trayIcon.IsPopupVisible; });
-        bannerForm.QueryEndSession += OnQueryEndSession;
-        bannerForm.WtsSessionChanged += OnWtsSessionChanged;
+        banner = new BannerForm(delegate { return tray.IsPopupVisible; });
+        banner.ShutdownOrRestartRequested += OnShutdownOrRestartRequested;
+        banner.WtsSessionChanged += OnWtsSessionChanged;
 
-        terminalSession = new TerminalSession(forceRemote);
-        terminalSession.StateUpdated += OnTerminalSessionStateUpdated;
-        terminalSession.RefreshNow();
+        session = new TerminalSession(forceRemote);
+        session.StateUpdated += OnSessionStateUpdated;
+        session.UpdateState();
     }
 
-    void OnPopupOpening()
+    void OnTrayPopupOpening()
     {
-        bannerForm.EnsureAtBottomIfVisible();
+        banner.EnsureAtBottomIfVisible();
     }
 
-    void OnExitClick()
+    void OnTrayExitClicked()
     {
         ExitThread();
     }
 
     void OnWtsSessionChanged()
     {
-        terminalSession.RefreshNow();
+        session.UpdateState();
     }
 
-    void OnQueryEndSession(CancelEventArgs e)
+    void OnShutdownOrRestartRequested(CancelEventArgs e)
     {
-        TerminalSessionState state = terminalSession.GetCurrentState();
+        TerminalSessionState state = session.GetCurrentState();
 
         bool isActiveRemote =
             state == TerminalSessionState.ActiveRemote ||
             (state == TerminalSessionState.Unknown &&
-                terminalSession.LastKnownState == TerminalSessionState.ActiveRemote);
+                session.LastKnownState == TerminalSessionState.ActiveRemote);
 
         if (isActiveRemote)
         {
@@ -65,13 +65,13 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
         }
     }
 
-    void OnTerminalSessionStateUpdated(TerminalSessionState state)
+    void OnSessionStateUpdated(TerminalSessionState state)
     {
-        trayIcon.UpdateStatus(state);
+        tray.UpdateStatus(state);
 
         if (state == TerminalSessionState.Unknown)
         {
-            bannerForm.HideBanner();
+            banner.HideBanner();
             return;
         }
 
@@ -79,16 +79,16 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
 
         if (state == TerminalSessionState.ActiveRemote)
         {
-            bool wasVisible = bannerForm.Visible;
-            bannerForm.ShowBanner();
+            bool wasVisible = banner.Visible;
+            banner.ShowBanner();
             if (!wasVisible)
             {
-                bannerForm.UpdateZOrder(trayIcon.IsPopupVisible);
+                banner.UpdateZOrder(tray.IsPopupVisible);
             }
         }
         else
         {
-            bannerForm.HideBanner();
+            banner.HideBanner();
         }
     }
 
@@ -99,12 +99,12 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
             case TerminalSessionState.ActiveRemote:
                 if (!shutdownBlockReasonRegistered)
                 {
-                    shutdownBlockReasonRegistered = ShutdownBlockReasonCreate(bannerForm.Handle, Setting.App.ShutdownBlockReason);
+                    shutdownBlockReasonRegistered = ShutdownBlockReasonCreate(banner.Handle, Setting.App.ShutdownBlockReason);
                 }
                 break;
             case TerminalSessionState.InactiveRemote:
             case TerminalSessionState.NotRemote:
-                if (shutdownBlockReasonRegistered && ShutdownBlockReasonDestroy(bannerForm.Handle))
+                if (shutdownBlockReasonRegistered && ShutdownBlockReasonDestroy(banner.Handle))
                 {
                     shutdownBlockReasonRegistered = false;
                 }
@@ -136,15 +136,15 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
 
     protected override void ExitThreadCore()
     {
-        terminalSession.Dispose();
-        trayIcon.Dispose();
+        session.Dispose();
+        tray.Dispose();
 
-        if (shutdownBlockReasonRegistered && bannerForm.IsHandleCreated)
+        if (shutdownBlockReasonRegistered && banner.IsHandleCreated)
         {
-            ShutdownBlockReasonDestroy(bannerForm.Handle);
+            ShutdownBlockReasonDestroy(banner.Handle);
         }
 
-        bannerForm.Dispose();
+        banner.Dispose();
         base.ExitThreadCore();
     }
 

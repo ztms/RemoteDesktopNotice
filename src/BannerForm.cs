@@ -11,6 +11,8 @@ class BannerForm : Form
 
     const int WM_WTSSESSION_CHANGE = 0x02B1;
     const int WM_QUERYENDSESSION = 0x0011;
+    const long ENDSESSION_CLOSEAPP = 0x00000001L;
+    const long ENDSESSION_LOGOFF = 0x80000000L;
     const int NOTIFY_FOR_THIS_SESSION = 0;
 
     const int WS_EX_TOOLWINDOW = 0x00000080;
@@ -30,7 +32,7 @@ class BannerForm : Form
     bool hasReportedZOrderError;
     bool isAtBottom;
 
-    public event Action<CancelEventArgs> QueryEndSession;
+    public event Action<CancelEventArgs> ShutdownOrRestartRequested;
     public event Action WtsSessionChanged;
 
     public BannerForm(Func<bool> isTrayPopupVisible)
@@ -154,9 +156,10 @@ class BannerForm : Form
 
     protected override void WndProc(ref Message m)
     {
-        if (m.Msg == WM_QUERYENDSESSION && m.LParam == IntPtr.Zero)
+        if (m.Msg == WM_QUERYENDSESSION &&
+            (m.LParam.ToInt64() & (ENDSESSION_CLOSEAPP | ENDSESSION_LOGOFF)) == 0)
         {
-            Action<CancelEventArgs> handler = QueryEndSession;
+            Action<CancelEventArgs> handler = ShutdownOrRestartRequested;
             if (handler != null)
             {
                 var args = new CancelEventArgs(false);
