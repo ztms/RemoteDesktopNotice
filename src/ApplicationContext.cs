@@ -47,7 +47,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
     {
         TerminalSessionState state = session.GetLatestState();
 
-        if (session.StateShouldBlockShutdown(state))
+        if (session.StateHasActiveRemote(state))
         {
             UpdateShutdownBlockReason(TerminalSessionState.ActiveRemote);
             e.Cancel = true;
