@@ -45,7 +45,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
 
     void OnShutdownOrRestartRequested(CancelEventArgs e)
     {
-        TerminalSessionState state = session.GetLatestState();
+        TerminalSessionState state = session.GetFreshState();
 
         if (session.StateHasActiveRemote(state))
         {

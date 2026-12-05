@@ -28,7 +28,7 @@ class TerminalSession : IDisposable
 
     public void UpdateState()
     {
-        TerminalSessionState state = GetLatestState();
+        TerminalSessionState state = GetFreshState();
         Action<TerminalSessionState> handler = StateUpdated;
         if (handler != null)
         {
@@ -36,7 +36,7 @@ class TerminalSession : IDisposable
         }
     }
 
-    public TerminalSessionState GetLatestState()
+    public TerminalSessionState GetFreshState()
     {
         TerminalSessionState state = forceRemote ? TerminalSessionState.ActiveRemote : GetSystemState();
 
