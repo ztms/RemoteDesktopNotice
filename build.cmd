@@ -52,8 +52,8 @@ if errorlevel 1 (
  /reference:System.Drawing.dll ^
  /reference:System.Windows.Forms.dll ^
  /win32icon:"%~dp0%ICON_FILE%" ^
- /resource:"%~dp0%BANNER_FILE%",RemoteDesktopNotice.BannerImage ^
- /resource:"%BUILD_TIMESTAMP_FILE%",RemoteDesktopNotice.BuildTimestamp ^
+ /resource:"%~dp0%BANNER_FILE%",BannerImage ^
+ /resource:"%BUILD_TIMESTAMP_FILE%",BuildTimestamp ^
  /out:"%~dp0%OUTPUT_EXE%" ^
  "%~dp0src\*.cs"
 

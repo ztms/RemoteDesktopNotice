@@ -6,7 +6,7 @@ using System.Windows.Forms;
 
 class ApplicationContext : System.Windows.Forms.ApplicationContext
 {
-    const string BuildTimestampResourceName = "RemoteDesktopNotice.BuildTimestamp";
+    const string BuildTimestampResourceName = "BuildTimestamp";
 
     TrayIcon tray;
     BannerForm banner;

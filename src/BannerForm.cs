@@ -7,7 +7,7 @@ using System.Windows.Forms;
 
 class BannerForm : Form
 {
-    const string ImageResourceName = "RemoteDesktopNotice.BannerImage";
+    const string ImageResourceName = "BannerImage";
 
     const int WM_WTSSESSION_CHANGE = 0x02B1;
     const int WM_QUERYENDSESSION = 0x0011;
