@@ -44,12 +44,12 @@ class TrayIcon : IDisposable
         {
             case TerminalSessionState.NotRemote:
             case TerminalSessionState.InactiveRemote:
-                statusText = Setting.Status.Local.Text;
-                statusColor = Setting.Status.Local.Color;
+                statusText = Setting.Status.NotRemote.Text;
+                statusColor = Setting.Status.NotRemote.Color;
                 break;
             case TerminalSessionState.ActiveRemote:
-                statusText = Setting.Status.Remote.Text;
-                statusColor = Setting.Status.Remote.Color;
+                statusText = Setting.Status.ActiveRemote.Text;
+                statusColor = Setting.Status.ActiveRemote.Color;
                 break;
             default:
                 statusText = Setting.Status.Unknown.Text;

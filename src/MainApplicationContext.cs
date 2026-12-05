@@ -9,7 +9,7 @@ class MainApplicationContext : ApplicationContext
     const string BuildTimestampResourceName = "RemoteDesktopNotice.BuildTimestamp";
     const int NOTIFY_FOR_THIS_SESSION = 0;
 
-    bool forceRdp;
+    bool forceRemote;
     uint startupTickCount;
     BannerForm bannerForm;
     TrayIcon trayIcon;
@@ -19,13 +19,13 @@ class MainApplicationContext : ApplicationContext
     bool notificationRegistered;
     bool shutdownBlockReasonRegistered;
     bool hasReportedInputInfoError;
-    bool hasSeenRdpSession;
+    bool hasSeenRemoteSession;
     int retryCount;
     TerminalSessionState lastKnownState = TerminalSessionState.Unknown;
 
-    public MainApplicationContext(bool forceRdp)
+    public MainApplicationContext(bool forceRemote)
     {
-        this.forceRdp = forceRdp;
+        this.forceRemote = forceRemote;
         startupTickCount = unchecked((uint)Environment.TickCount);
 
         bannerForm = new BannerForm();
@@ -179,9 +179,9 @@ class MainApplicationContext : ApplicationContext
 
         if (state == TerminalSessionState.ActiveRemote || state == TerminalSessionState.InactiveRemote)
         {
-            hasSeenRdpSession = true;
+            hasSeenRemoteSession = true;
         }
-        else if (state == TerminalSessionState.NotRemote && hasSeenRdpSession)
+        else if (state == TerminalSessionState.NotRemote && hasSeenRemoteSession)
         {
             state = TerminalSessionState.InactiveRemote;
         }
@@ -242,7 +242,7 @@ class MainApplicationContext : ApplicationContext
 
     TerminalSessionState GetCurrentTerminalSessionState()
     {
-        return forceRdp ? TerminalSessionState.ActiveRemote : TerminalSession.GetState();
+        return forceRemote ? TerminalSessionState.ActiveRemote : TerminalSession.GetState();
     }
 
     static string LoadBuildTimestamp()

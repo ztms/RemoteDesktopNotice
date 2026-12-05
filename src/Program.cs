@@ -9,13 +9,13 @@ class Program
     [STAThread]
     static void Main(string[] args)
     {
-        var forceRdp = false;
+        var forceRemote = false;
         if (args.Length == 1)
         {
-            forceRdp = string.Equals(args[0], Setting.App.ForceRemote, StringComparison.OrdinalIgnoreCase);
+            forceRemote = string.Equals(args[0], Setting.App.ForceRemote, StringComparison.OrdinalIgnoreCase);
         }
 
-        if (args.Length > 0 && !forceRdp)
+        if (args.Length > 0 && !forceRemote)
         {
             var exeName = Path.GetFileName(Application.ExecutablePath);
             var usageText = "使用方法: " + exeName + " [" + Setting.App.ForceRemote + "]";
@@ -37,7 +37,7 @@ class Program
             MainApplicationContext context;
             try
             {
-                context = new MainApplicationContext(forceRdp);
+                context = new MainApplicationContext(forceRemote);
             }
             catch (InvalidDataException exception)
             {

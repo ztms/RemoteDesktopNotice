@@ -33,12 +33,12 @@ class Setting
             public const string Text = "不明";
             public static Color Color = Color.Firebrick;
         }
-        public class Local
+        public class NotRemote
         {
             public const string Text = "未接続";
             public static Color Color = SystemColors.GrayText;
         }
-        public class Remote
+        public class ActiveRemote
         {
             public const string Text = "接続中";
             public static Color Color = Color.ForestGreen;
