@@ -23,6 +23,7 @@ class Setting
     {
         public const string Headline = "リモートデスクトップ接続中\nかどうか監視しています";
         public const string ExitButtonText = "終了する";
+        public const string BuildTimestampFormat = "built at\n{0} UTC";
     }
     public class Status
     {

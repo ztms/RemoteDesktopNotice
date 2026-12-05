@@ -11,7 +11,7 @@ class TrayPopupForm : Form
 
     public event Action ExitClicked;
 
-    public TrayPopupForm(string timestampText)
+    public TrayPopupForm(string buildTimestamp)
     {
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = false;
@@ -46,7 +46,7 @@ class TrayPopupForm : Form
         var timestampLabel = new Label();
         timestampLabel.AutoSize = true;
         timestampLabel.Font = timestampFont;
-        timestampLabel.Text = timestampText;
+        timestampLabel.Text = string.Format(Setting.Tray.BuildTimestampFormat, buildTimestamp);
         timestampLabel.ForeColor = SystemColors.GrayText;
         timestampLabel.TextAlign = ContentAlignment.MiddleCenter;
         timestampLabel.Anchor = AnchorStyles.None;

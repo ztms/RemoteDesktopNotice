@@ -15,7 +15,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
 
     public ApplicationContext(bool forceRemote)
     {
-        tray = new TrayIcon("built at\n" + LoadBuildTimestamp() + " UTC");
+        tray = new TrayIcon(LoadBuildTimestamp());
         tray.PopupOpening += OnTrayPopupOpening;
         tray.ExitClicked += OnTrayExitClicked;
 
