@@ -79,7 +79,7 @@ class BannerForm : Form
         get { return true; }
     }
 
-    public void ShowBanner()
+    public void Appear()
     {
         Position();
 
@@ -89,7 +89,7 @@ class BannerForm : Form
         }
     }
 
-    public void HideBanner()
+    public void Disappear()
     {
         if (Visible)
         {

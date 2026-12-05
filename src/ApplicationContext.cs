@@ -63,7 +63,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
 
         if (state == TerminalSessionState.Unknown)
         {
-            banner.HideBanner();
+            banner.Disappear();
             return;
         }
 
@@ -72,7 +72,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
         if (state == TerminalSessionState.ActiveRemote)
         {
             bool wasVisible = banner.Visible;
-            banner.ShowBanner();
+            banner.Appear();
             if (!wasVisible)
             {
                 banner.UpdateZOrder(tray.IsPopupVisible);
@@ -80,7 +80,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
         }
         else
         {
-            banner.HideBanner();
+            banner.Disappear();
         }
     }
 
