@@ -10,7 +10,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
 
     BannerForm bannerForm;
     TrayIcon trayIcon;
-    TerminalSessionMonitor terminalSessionMonitor;
+    TerminalSession terminalSession;
     bool shutdownBlockReasonRegistered;
 
     public ApplicationContext(bool forceRemote)
@@ -19,39 +19,38 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
         trayIcon.PopupOpening += OnPopupOpening;
         trayIcon.ExitClicked += OnExitClick;
 
-        bannerForm = new BannerForm();
+        bannerForm = new BannerForm(delegate { return trayIcon.IsPopupVisible; });
         bannerForm.QueryEndSession += OnQueryEndSession;
         bannerForm.WtsSessionChanged += OnWtsSessionChanged;
-        bannerForm.StartZOrderMonitoring(delegate { return trayIcon.IsPopupVisible; });
 
-        terminalSessionMonitor = new TerminalSessionMonitor(forceRemote);
-        terminalSessionMonitor.StateUpdated += OnTerminalSessionStateUpdated;
-        terminalSessionMonitor.Start();
+        terminalSession = new TerminalSession(forceRemote);
+        terminalSession.StateUpdated += OnTerminalSessionStateUpdated;
+        terminalSession.RefreshNow();
     }
 
-    void OnPopupOpening(object sender, EventArgs e)
+    void OnPopupOpening()
     {
         bannerForm.EnsureAtBottomIfVisible();
     }
 
-    void OnExitClick(object sender, EventArgs e)
+    void OnExitClick()
     {
         ExitThread();
     }
 
-    void OnWtsSessionChanged(object sender, EventArgs e)
+    void OnWtsSessionChanged()
     {
-        terminalSessionMonitor.RefreshNow();
+        terminalSession.RefreshNow();
     }
 
-    void OnQueryEndSession(object sender, CancelEventArgs e)
+    void OnQueryEndSession(CancelEventArgs e)
     {
-        TerminalSessionState state = terminalSessionMonitor.GetCurrentState();
+        TerminalSessionState state = terminalSession.GetCurrentState();
 
         bool isActiveRemote =
             state == TerminalSessionState.ActiveRemote ||
             (state == TerminalSessionState.Unknown &&
-                terminalSessionMonitor.LastKnownState == TerminalSessionState.ActiveRemote);
+                terminalSession.LastKnownState == TerminalSessionState.ActiveRemote);
 
         if (isActiveRemote)
         {
@@ -137,7 +136,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
 
     protected override void ExitThreadCore()
     {
-        terminalSessionMonitor.Dispose();
+        terminalSession.Dispose();
         trayIcon.Dispose();
 
         if (shutdownBlockReasonRegistered && bannerForm.IsHandleCreated)

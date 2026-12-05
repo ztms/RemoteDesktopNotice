@@ -30,11 +30,12 @@ class BannerForm : Form
     bool hasReportedZOrderError;
     bool isAtBottom;
 
-    public event CancelEventHandler QueryEndSession;
-    public event EventHandler WtsSessionChanged;
+    public event Action<CancelEventArgs> QueryEndSession;
+    public event Action WtsSessionChanged;
 
-    public BannerForm()
+    public BannerForm(Func<bool> isTrayPopupVisible)
     {
+        this.isTrayPopupVisible = isTrayPopupVisible;
         startupTickCount = unchecked((uint)Environment.TickCount);
         image = LoadImage();
         Text = Path.GetFileNameWithoutExtension(Application.ExecutablePath);
@@ -53,11 +54,7 @@ class BannerForm : Form
         Controls.Add(box);
 
         CreateHandle();
-    }
 
-    public void StartZOrderMonitoring(Func<bool> isTrayPopupVisible)
-    {
-        this.isTrayPopupVisible = isTrayPopupVisible;
         zOrderTimer = new Timer();
         zOrderTimer.Interval = Setting.Banner.InputCheckMilliseconds;
         zOrderTimer.Tick += OnZOrderTimerTick;
@@ -159,11 +156,11 @@ class BannerForm : Form
     {
         if (m.Msg == WM_QUERYENDSESSION && m.LParam == IntPtr.Zero)
         {
-            CancelEventHandler handler = QueryEndSession;
+            Action<CancelEventArgs> handler = QueryEndSession;
             if (handler != null)
             {
                 var args = new CancelEventArgs(false);
-                handler(this, args);
+                handler(args);
                 if (args.Cancel)
                 {
                     m.Result = IntPtr.Zero;
@@ -174,10 +171,10 @@ class BannerForm : Form
 
         if (m.Msg == WM_WTSSESSION_CHANGE)
         {
-            EventHandler handler = WtsSessionChanged;
+            Action handler = WtsSessionChanged;
             if (handler != null)
             {
-                handler(this, EventArgs.Empty);
+                handler();
             }
         }
 

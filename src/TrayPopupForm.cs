@@ -9,7 +9,7 @@ class TrayPopupForm : Form
     Font statusValueFont;
     Font timestampFont;
 
-    public event EventHandler ExitClicked;
+    public event Action ExitClicked;
 
     public TrayPopupForm(string timestampText)
     {
@@ -62,10 +62,10 @@ class TrayPopupForm : Form
         exitButton.Click += delegate
         {
             Hide();
-            EventHandler handler = ExitClicked;
+            Action handler = ExitClicked;
             if (handler != null)
             {
-                handler(this, EventArgs.Empty);
+                handler();
             }
         };
 

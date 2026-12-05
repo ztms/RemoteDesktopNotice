@@ -8,8 +8,8 @@ class TrayIcon : IDisposable
     NotifyIcon icon;
     TrayPopupForm popup;
 
-    public event EventHandler PopupOpening;
-    public event EventHandler ExitClicked;
+    public event Action PopupOpening;
+    public event Action ExitClicked;
 
     public TrayIcon(string timestampText)
     {
@@ -17,10 +17,10 @@ class TrayIcon : IDisposable
         popup = new TrayPopupForm(timestampText);
         popup.ExitClicked += delegate
         {
-            EventHandler handler = ExitClicked;
+            Action handler = ExitClicked;
             if (handler != null)
             {
-                handler(this, EventArgs.Empty);
+                handler();
             }
         };
 
@@ -71,10 +71,10 @@ class TrayIcon : IDisposable
             return;
         }
 
-        EventHandler handler = PopupOpening;
+        Action handler = PopupOpening;
         if (handler != null)
         {
-            handler(this, EventArgs.Empty);
+            handler();
         }
 
         if (popup.Visible)
