@@ -1,4 +1,4 @@
-enum BannerPositionMode
+enum BannerPosition
 {
     BottomCenter,
     TopCenter,

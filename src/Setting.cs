@@ -17,7 +17,7 @@ class Setting
         public const uint BootTopMostMilliseconds = 2000;
         public const uint IdleTopMostMilliseconds = 30000;
         public const int EdgeMarginPixels = 8;
-        public const BannerPositionMode Position = BannerPositionMode.BottomCenter;
+        public const BannerPosition Position = BannerPosition.BottomCenter;
     }
     public class Tray
     {

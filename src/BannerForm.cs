@@ -285,15 +285,15 @@ class BannerForm : Form
         Location = new Point(x, y);
     }
 
-    static int CalculateTop(BannerPositionMode position, Rectangle area, int bannerHeight)
+    static int CalculateTop(BannerPosition position, Rectangle area, int bannerHeight)
     {
         switch (position)
         {
-            case BannerPositionMode.BottomCenter:
+            case BannerPosition.BottomCenter:
                 return area.Bottom - bannerHeight - Setting.Banner.EdgeMarginPixels;
-            case BannerPositionMode.TopCenter:
+            case BannerPosition.TopCenter:
                 return area.Top + Setting.Banner.EdgeMarginPixels;
-            case BannerPositionMode.Center:
+            case BannerPosition.Center:
                 return area.Top + (area.Height - bannerHeight) / 2;
             default:
                 throw new InvalidOperationException("未対応のバナー表示位置です: " + position);
