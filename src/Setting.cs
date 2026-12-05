@@ -2,24 +2,46 @@ using System.Drawing;
 
 class Setting
 {
-    public const BannerPositionMode BannerPosition = BannerPositionMode.BottomCenter;
-    public const string ForceRdpArgument = "--force-rdp";
-    public const string ShutdownBlockReason = "本当にシャットダウンしますか？";
-    public const string TrayBuildTimestampTitle = "built at";
-    public const string TrayBuildTimestampZone = "UTC";
-    public const string TrayStatusTitle = "リモートデスクトップ接続中\nかどうかを監視しています";
-    public const string TrayStatus_NotConnected_Text = "未接続";
-    public static Color TrayStatus_NotConnected_Color = SystemColors.GrayText;
-    public const string TrayStatus_Connected_Text = "接続中";
-    public static Color TrayStatus_Connected_Color = Color.ForestGreen;
-    public const string TrayStatus_Unknown_Text = "不明";
-    public static Color TrayStatus_Unknown_Color = Color.Firebrick;
-    public const string TrayExitButtonText = "終了する";
-    public const uint StartupTopMostDurationMilliseconds = 2000;
-    public const uint IdleTopMostDelayMilliseconds = 10000;
-    public const int SessionPollIntervalMilliseconds = 2000;
-    public const int SessionRetryIntervalMilliseconds = 300;
-    public const int SessionRetryCountMax = 3;
-    public const int InputCheckIntervalMilliseconds = 100;
-    public const int BannerEdgeMarginPixels = 8;
+    public class App
+    {
+        public const string ForceRemote = "--force-remote";
+        public const string ShutdownBlockReason = "本当にシャットダウンしますか？";
+    }
+    public class TerminalSession
+    {
+        public const int PollMilliseconds = 2000;
+        public const int RetryMilliseconds = 500;
+        public const int RetryCountMax = 3;
+    }
+    public class Banner
+    {
+        public const int InputCheckMilliseconds = 200;
+        public const uint BootTopMostMilliseconds = 2000;
+        public const uint IdleTopMostMilliseconds = 30000;
+        public const int EdgeMarginPixels = 8;
+        public const BannerPositionMode Position = BannerPositionMode.BottomCenter;
+    }
+    public class Tray
+    {
+        public const string Headline = "リモートデスクトップ接続中\nかどうか監視しています";
+        public const string ExitButtonText = "終了する";
+    }
+    public class Status
+    {
+        public class Unknown
+        {
+            public const string Text = "不明";
+            public static Color Color = Color.Firebrick;
+        }
+        public class Local
+        {
+            public const string Text = "未接続";
+            public static Color Color = SystemColors.GrayText;
+        }
+        public class Remote
+        {
+            public const string Text = "接続中";
+            public static Color Color = Color.ForestGreen;
+        }
+    }
 }

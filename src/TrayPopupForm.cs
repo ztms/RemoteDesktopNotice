@@ -30,7 +30,7 @@ class TrayPopupForm : Form
 
         var statusTitle = new Label();
         statusTitle.AutoSize = true;
-        statusTitle.Text = Setting.TrayStatusTitle;
+        statusTitle.Text = Setting.Tray.Headline;
         statusTitle.ForeColor = SystemColors.GrayText;
         statusTitle.TextAlign = ContentAlignment.MiddleCenter;
         statusTitle.Anchor = AnchorStyles.None;
@@ -53,7 +53,7 @@ class TrayPopupForm : Form
         timestampLabel.Margin = new Padding(0, 0, 0, 12);
 
         var exitButton = new Button();
-        exitButton.Text = Setting.TrayExitButtonText;
+        exitButton.Text = Setting.Tray.ExitButtonText;
         exitButton.AutoSize = true;
         exitButton.Padding = new Padding(10, 2, 10, 2);
         exitButton.MinimumSize = new Size(100, 28);

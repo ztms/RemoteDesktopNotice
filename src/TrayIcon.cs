@@ -27,7 +27,7 @@ class TrayIcon : IDisposable
         icon = new NotifyIcon();
         icon.Icon = appIcon;
         icon.MouseUp += OnIconMouseUp;
-        UpdateStatus(RdpSessionState.Unknown);
+        UpdateStatus(TerminalSessionState.Unknown);
         icon.Visible = true;
     }
 
@@ -36,31 +36,31 @@ class TrayIcon : IDisposable
         get { return popup.Visible; }
     }
 
-    public void UpdateStatus(RdpSessionState state)
+    public void UpdateStatus(TerminalSessionState state)
     {
         string statusText;
         Color statusColor;
         switch (state)
         {
-            case RdpSessionState.NotRdp:
-            case RdpSessionState.Inactive:
-                statusText = Setting.TrayStatus_NotConnected_Text;
-                statusColor = Setting.TrayStatus_NotConnected_Color;
+            case TerminalSessionState.NotRemote:
+            case TerminalSessionState.InactiveRemote:
+                statusText = Setting.Status.Local.Text;
+                statusColor = Setting.Status.Local.Color;
                 break;
-            case RdpSessionState.Active:
-                statusText = Setting.TrayStatus_Connected_Text;
-                statusColor = Setting.TrayStatus_Connected_Color;
+            case TerminalSessionState.ActiveRemote:
+                statusText = Setting.Status.Remote.Text;
+                statusColor = Setting.Status.Remote.Color;
                 break;
             default:
-                statusText = Setting.TrayStatus_Unknown_Text;
-                statusColor = Setting.TrayStatus_Unknown_Color;
+                statusText = Setting.Status.Unknown.Text;
+                statusColor = Setting.Status.Unknown.Color;
                 break;
         }
 
         if (popup.StatusText != statusText)
         {
             popup.SetStatus(statusText, statusColor);
-            icon.Text = Setting.TrayStatusTitle + "：" + statusText;
+            icon.Text = Setting.Tray.Headline + "：" + statusText;
         }
     }
 

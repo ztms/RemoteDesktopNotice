@@ -190,7 +190,7 @@ class BannerForm : Form
 
         Rectangle area = screen.WorkingArea;
         int x = area.Left + (area.Width - Width) / 2;
-        int y = CalculateTop(Setting.BannerPosition, area, Height);
+        int y = CalculateTop(Setting.Banner.Position, area, Height);
 
         Location = new Point(x, y);
     }
@@ -200,9 +200,9 @@ class BannerForm : Form
         switch (position)
         {
             case BannerPositionMode.BottomCenter:
-                return area.Bottom - bannerHeight - Setting.BannerEdgeMarginPixels;
+                return area.Bottom - bannerHeight - Setting.Banner.EdgeMarginPixels;
             case BannerPositionMode.TopCenter:
-                return area.Top + Setting.BannerEdgeMarginPixels;
+                return area.Top + Setting.Banner.EdgeMarginPixels;
             case BannerPositionMode.Center:
                 return area.Top + (area.Height - bannerHeight) / 2;
             default:

@@ -21,7 +21,7 @@ class MainApplicationContext : ApplicationContext
     bool hasReportedInputInfoError;
     bool hasSeenRdpSession;
     int retryCount;
-    RdpSessionState lastKnownState = RdpSessionState.Unknown;
+    TerminalSessionState lastKnownState = TerminalSessionState.Unknown;
 
     public MainApplicationContext(bool forceRdp)
     {
@@ -32,21 +32,20 @@ class MainApplicationContext : ApplicationContext
         bannerForm.QueryEndSession += OnQueryEndSession;
         bannerForm.WtsSessionChanged += OnWtsSessionChanged;
 
-        var timestamp = Setting.TrayBuildTimestampTitle + "\n" + LoadBuildTimestamp() + " " + Setting.TrayBuildTimestampZone;
-        trayIcon = new TrayIcon(timestamp);
+        trayIcon = new TrayIcon("built at\n" + LoadBuildTimestamp() + " UTC");
         trayIcon.PopupOpening += OnPopupOpening;
         trayIcon.ExitClicked += OnExitClick;
 
         pollTimer = new Timer();
-        pollTimer.Interval = Setting.SessionPollIntervalMilliseconds;
+        pollTimer.Interval = Setting.TerminalSession.PollMilliseconds;
         pollTimer.Tick += OnPollTimerTick;
 
         retryTimer = new Timer();
-        retryTimer.Interval = Setting.SessionRetryIntervalMilliseconds;
+        retryTimer.Interval = Setting.TerminalSession.RetryMilliseconds;
         retryTimer.Tick += OnRetryTimerTick;
 
         inputTimer = new Timer();
-        inputTimer.Interval = Setting.InputCheckIntervalMilliseconds;
+        inputTimer.Interval = Setting.Banner.InputCheckMilliseconds;
         inputTimer.Tick += OnInputTimerTick;
 
         StartMonitoring();
@@ -58,7 +57,7 @@ class MainApplicationContext : ApplicationContext
 
         pollTimer.Start();
         inputTimer.Start();
-        RefreshRdpState();
+        RefreshDisplay();
     }
 
     void OnPopupOpening(object sender, EventArgs e)
@@ -76,14 +75,14 @@ class MainApplicationContext : ApplicationContext
         if (!retryTimer.Enabled)
         {
             retryCount = 0;
-            RefreshRdpState();
+            RefreshDisplay();
         }
     }
 
     void OnRetryTimerTick(object sender, EventArgs e)
     {
         retryTimer.Stop();
-        RefreshRdpState();
+        RefreshDisplay();
     }
 
     void OnWtsSessionChanged(object sender, EventArgs e)
@@ -91,31 +90,31 @@ class MainApplicationContext : ApplicationContext
         if (!retryTimer.Enabled)
         {
             retryCount = 0;
-            RefreshRdpState();
+            RefreshDisplay();
         }
     }
 
     void OnQueryEndSession(object sender, CancelEventArgs e)
     {
-        RdpSessionState state = GetCurrentSessionState();
+        TerminalSessionState state = GetCurrentTerminalSessionState();
 
-        if (state != RdpSessionState.Unknown)
+        if (state != TerminalSessionState.Unknown)
         {
             lastKnownState = state;
         }
 
-        bool rdpIsActive =
-            state == RdpSessionState.Active ||
-            (state == RdpSessionState.Unknown && lastKnownState == RdpSessionState.Active);
+        bool isActiveRemote =
+            state == TerminalSessionState.ActiveRemote ||
+            (state == TerminalSessionState.Unknown && lastKnownState == TerminalSessionState.ActiveRemote);
 
-        if (rdpIsActive)
+        if (isActiveRemote)
         {
-            UpdateShutdownBlockReason(RdpSessionState.Active);
+            UpdateShutdownBlockReason(TerminalSessionState.ActiveRemote);
             e.Cancel = true;
             return;
         }
 
-        if (state != RdpSessionState.Unknown)
+        if (state != TerminalSessionState.Unknown)
         {
             UpdateShutdownBlockReason(state);
         }
@@ -144,7 +143,7 @@ class MainApplicationContext : ApplicationContext
             return false;
         }
 
-        if (IsStartupTopMostActive())
+        if (IsBootTopMostActive())
         {
             return true;
         }
@@ -165,33 +164,33 @@ class MainApplicationContext : ApplicationContext
 
         hasReportedInputInfoError = false;
         uint idleMilliseconds = unchecked((uint)Environment.TickCount - inputInfo.dwTime);
-        return idleMilliseconds >= Setting.IdleTopMostDelayMilliseconds;
+        return idleMilliseconds >= Setting.Banner.IdleTopMostMilliseconds;
     }
 
-    bool IsStartupTopMostActive()
+    bool IsBootTopMostActive()
     {
         uint elapsedSinceStartup = unchecked((uint)Environment.TickCount - startupTickCount);
-        return elapsedSinceStartup < Setting.StartupTopMostDurationMilliseconds;
+        return elapsedSinceStartup < Setting.Banner.BootTopMostMilliseconds;
     }
 
-    void RefreshRdpState()
+    void RefreshDisplay()
     {
-        RdpSessionState state = GetCurrentSessionState();
+        TerminalSessionState state = GetCurrentTerminalSessionState();
 
-        if (state == RdpSessionState.Active || state == RdpSessionState.Inactive)
+        if (state == TerminalSessionState.ActiveRemote || state == TerminalSessionState.InactiveRemote)
         {
             hasSeenRdpSession = true;
         }
-        else if (state == RdpSessionState.NotRdp && hasSeenRdpSession)
+        else if (state == TerminalSessionState.NotRemote && hasSeenRdpSession)
         {
-            state = RdpSessionState.Inactive;
+            state = TerminalSessionState.InactiveRemote;
         }
 
         trayIcon.UpdateStatus(state);
 
-        if (state == RdpSessionState.Unknown)
+        if (state == TerminalSessionState.Unknown)
         {
-            if (retryCount < Setting.SessionRetryCountMax)
+            if (retryCount < Setting.TerminalSession.RetryCountMax)
             {
                 retryCount++;
                 retryTimer.Start();
@@ -206,7 +205,7 @@ class MainApplicationContext : ApplicationContext
         lastKnownState = state;
         UpdateShutdownBlockReason(state);
 
-        if (state == RdpSessionState.Active)
+        if (state == TerminalSessionState.ActiveRemote)
         {
             bool wasVisible = bannerForm.Visible;
             bannerForm.ShowBanner();
@@ -221,18 +220,18 @@ class MainApplicationContext : ApplicationContext
         }
     }
 
-    void UpdateShutdownBlockReason(RdpSessionState state)
+    void UpdateShutdownBlockReason(TerminalSessionState state)
     {
         switch (state)
         {
-            case RdpSessionState.Active:
+            case TerminalSessionState.ActiveRemote:
                 if (!shutdownBlockReasonRegistered)
                 {
-                    shutdownBlockReasonRegistered = ShutdownBlockReasonCreate(bannerForm.Handle, Setting.ShutdownBlockReason);
+                    shutdownBlockReasonRegistered = ShutdownBlockReasonCreate(bannerForm.Handle, Setting.App.ShutdownBlockReason);
                 }
                 break;
-            case RdpSessionState.Inactive:
-            case RdpSessionState.NotRdp:
+            case TerminalSessionState.InactiveRemote:
+            case TerminalSessionState.NotRemote:
                 if (shutdownBlockReasonRegistered && ShutdownBlockReasonDestroy(bannerForm.Handle))
                 {
                     shutdownBlockReasonRegistered = false;
@@ -241,9 +240,9 @@ class MainApplicationContext : ApplicationContext
         }
     }
 
-    RdpSessionState GetCurrentSessionState()
+    TerminalSessionState GetCurrentTerminalSessionState()
     {
-        return forceRdp ? RdpSessionState.Active : RdpSessionMonitor.GetState();
+        return forceRdp ? TerminalSessionState.ActiveRemote : TerminalSession.GetState();
     }
 
     static string LoadBuildTimestamp()

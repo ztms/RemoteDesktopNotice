@@ -2,39 +2,39 @@ using System;
 using System.Diagnostics;
 using System.Runtime.InteropServices;
 
-class RdpSessionMonitor
+class TerminalSession
 {
     const int WTS_CONNECTSTATE_CLASS = 8;
     const int WTS_CLIENT_PROTOCOL_TYPE = 16;
     const int WTS_ACTIVE = 0;
     const int WTS_RDP_PROTOCOL = 2;
 
-    public static RdpSessionState GetState()
+    public static TerminalSessionState GetState()
     {
         uint sessionId;
         if (!ProcessIdToSessionId((uint)Process.GetCurrentProcess().Id, out sessionId))
         {
-            return RdpSessionState.Unknown;
+            return TerminalSessionState.Unknown;
         }
 
         short protocol;
         if (!TryQueryInt16(sessionId, WTS_CLIENT_PROTOCOL_TYPE, out protocol))
         {
-            return RdpSessionState.Unknown;
+            return TerminalSessionState.Unknown;
         }
 
         if (protocol != WTS_RDP_PROTOCOL)
         {
-            return RdpSessionState.NotRdp;
+            return TerminalSessionState.NotRemote;
         }
 
         int state;
         if (!TryQueryInt32(sessionId, WTS_CONNECTSTATE_CLASS, out state))
         {
-            return RdpSessionState.Unknown;
+            return TerminalSessionState.Unknown;
         }
 
-        return state == WTS_ACTIVE ? RdpSessionState.Active : RdpSessionState.Inactive;
+        return state == WTS_ACTIVE ? TerminalSessionState.ActiveRemote : TerminalSessionState.InactiveRemote;
     }
 
     static bool TryQueryInt16(uint sessionId, int infoClass, out short value)

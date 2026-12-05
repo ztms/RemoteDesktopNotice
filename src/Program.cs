@@ -12,13 +12,13 @@ class Program
         var forceRdp = false;
         if (args.Length == 1)
         {
-            forceRdp = string.Equals(args[0], Setting.ForceRdpArgument, StringComparison.OrdinalIgnoreCase);
+            forceRdp = string.Equals(args[0], Setting.App.ForceRemote, StringComparison.OrdinalIgnoreCase);
         }
 
         if (args.Length > 0 && !forceRdp)
         {
             var exeName = Path.GetFileName(Application.ExecutablePath);
-            var usageText = "使用方法: " + exeName + " [" + Setting.ForceRdpArgument + "]";
+            var usageText = "使用方法: " + exeName + " [" + Setting.App.ForceRemote + "]";
             MessageBox.Show(usageText, "起動オプション", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
