@@ -4,7 +4,7 @@ using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-class MainApplicationContext : ApplicationContext
+class ApplicationContext : System.Windows.Forms.ApplicationContext
 {
     const string BuildTimestampResourceName = "RemoteDesktopNotice.BuildTimestamp";
     const int NOTIFY_FOR_THIS_SESSION = 0;
@@ -23,7 +23,7 @@ class MainApplicationContext : ApplicationContext
     int retryCount;
     TerminalSessionState lastKnownState = TerminalSessionState.Unknown;
 
-    public MainApplicationContext(bool forceRemote)
+    public ApplicationContext(bool forceRemote)
     {
         this.forceRemote = forceRemote;
         startupTickCount = unchecked((uint)Environment.TickCount);
@@ -247,7 +247,7 @@ class MainApplicationContext : ApplicationContext
 
     static string LoadBuildTimestamp()
     {
-        Stream timestampStream = typeof(MainApplicationContext).Assembly.GetManifestResourceStream(BuildTimestampResourceName);
+        Stream timestampStream = typeof(ApplicationContext).Assembly.GetManifestResourceStream(BuildTimestampResourceName);
 
         if (timestampStream == null)
         {

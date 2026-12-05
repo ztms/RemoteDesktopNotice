@@ -34,10 +34,10 @@ class Program
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
-            MainApplicationContext context;
+            ApplicationContext context;
             try
             {
-                context = new MainApplicationContext(forceRemote);
+                context = new ApplicationContext(forceRemote);
             }
             catch (InvalidDataException exception)
             {
