@@ -25,7 +25,7 @@ class BannerForm : Form
     Image image;
     PictureBox box;
     Timer zOrderTimer;
-    Func<bool> isTrayPopupVisible;
+    TrayIcon tray;
     uint startupTickCount;
     bool notificationRegistered;
     bool hasReportedInputInfoError;
@@ -35,9 +35,9 @@ class BannerForm : Form
     public event Action<CancelEventArgs> ShutdownOrRestartRequested;
     public event Action WtsSessionChanged;
 
-    public BannerForm(Func<bool> isTrayPopupVisible)
+    public BannerForm(TrayIcon tray)
     {
-        this.isTrayPopupVisible = isTrayPopupVisible;
+        this.tray = tray;
         startupTickCount = unchecked((uint)Environment.TickCount);
         image = LoadImage();
         Text = Path.GetFileNameWithoutExtension(Application.ExecutablePath);
@@ -205,7 +205,7 @@ class BannerForm : Form
 
     void OnZOrderTimerTick(object sender, EventArgs e)
     {
-        UpdateZOrder(isTrayPopupVisible());
+        UpdateZOrder(tray.IsPopupVisible);
     }
 
     bool ShouldBeTopMost()

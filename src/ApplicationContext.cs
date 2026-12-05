@@ -19,7 +19,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
         tray.PopupOpening += OnTrayPopupOpening;
         tray.ExitClicked += OnTrayExitClicked;
 
-        banner = new BannerForm(delegate { return tray.IsPopupVisible; });
+        banner = new BannerForm(tray);
         banner.ShutdownOrRestartRequested += OnShutdownOrRestartRequested;
         banner.WtsSessionChanged += OnWtsSessionChanged;
 
