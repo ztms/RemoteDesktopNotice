@@ -27,8 +27,9 @@ class TrayIcon : IDisposable
         icon = new NotifyIcon();
         icon.Icon = appIcon;
         icon.MouseUp += OnIconMouseUp;
-        UpdateStatus(TerminalSessionState.Unknown);
         icon.Visible = true;
+
+        UpdateStatus(TerminalSessionState.Unknown);
     }
 
     public bool IsPopupVisible

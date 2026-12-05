@@ -23,7 +23,6 @@ class TerminalSession : IDisposable
         pollTimer = new Timer();
         pollTimer.Interval = Setting.TerminalSession.PollMilliseconds;
         pollTimer.Tick += OnPollTimerTick;
-
         pollTimer.Start();
     }
 
