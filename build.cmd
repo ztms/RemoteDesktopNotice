@@ -5,7 +5,7 @@ setlocal
 set "OUTPUT_EXE=リモートデスクトップ接続中.exe"
 set "BANNER_FILE=assets\Banner.png"
 set "ICON_FILE=assets\App.ico"
-set "BUILD_TIMESTAMP_FILE=%TEMP%\RemoteDesktopNoticeBuildInfo_%RANDOM%_%RANDOM%.txt"
+set "BUILD_TIMESTAMP_FILE=%TEMP%\%RANDOM%_%RANDOM%.txt"
 set "CSC=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 
 if not exist "%CSC%" (

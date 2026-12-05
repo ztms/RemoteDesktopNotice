@@ -4,7 +4,7 @@ using System.Windows.Forms;
 
 class Program
 {
-    const string MutexName = @"Local\RemoteDesktopNotice";
+    const string MutexName = @"Local\xtMSdFY9CYntKzgQ";
 
     [STAThread]
     static void Main(string[] args)
