@@ -11,6 +11,7 @@ class BannerForm : Form
 
     const int WM_WTSSESSION_CHANGE = 0x02B1;
     const int WM_QUERYENDSESSION = 0x0011;
+    const int NOTIFY_FOR_THIS_SESSION = 0;
 
     const int WS_EX_TOOLWINDOW = 0x00000080;
     const int WS_EX_NOACTIVATE = 0x08000000;
@@ -21,6 +22,11 @@ class BannerForm : Form
 
     Image image;
     PictureBox box;
+    Timer zOrderTimer;
+    Func<bool> isTrayPopupVisible;
+    uint startupTickCount;
+    bool notificationRegistered;
+    bool hasReportedInputInfoError;
     bool hasReportedZOrderError;
     bool isAtBottom;
 
@@ -29,6 +35,7 @@ class BannerForm : Form
 
     public BannerForm()
     {
+        startupTickCount = unchecked((uint)Environment.TickCount);
         image = LoadImage();
         Text = Path.GetFileNameWithoutExtension(Application.ExecutablePath);
         FormBorderStyle = FormBorderStyle.None;
@@ -44,6 +51,17 @@ class BannerForm : Form
         box.SizeMode = PictureBoxSizeMode.Normal;
         box.Image = image;
         Controls.Add(box);
+
+        CreateHandle();
+    }
+
+    public void StartZOrderMonitoring(Func<bool> isTrayPopupVisible)
+    {
+        this.isTrayPopupVisible = isTrayPopupVisible;
+        zOrderTimer = new Timer();
+        zOrderTimer.Interval = Setting.Banner.InputCheckMilliseconds;
+        zOrderTimer.Tick += OnZOrderTimerTick;
+        zOrderTimer.Start();
     }
 
     protected override CreateParams CreateParams
@@ -121,6 +139,22 @@ class BannerForm : Form
         }
     }
 
+    public void UpdateZOrder(bool trayPopupVisible)
+    {
+        if (!Visible)
+        {
+            ApplyZOrder(false);
+            return;
+        }
+
+        if (trayPopupVisible)
+        {
+            return;
+        }
+
+        ApplyZOrder(ShouldBeTopMost());
+    }
+
     protected override void WndProc(ref Message m)
     {
         if (m.Msg == WM_QUERYENDSESSION && m.LParam == IntPtr.Zero)
@@ -148,6 +182,60 @@ class BannerForm : Form
         }
 
         base.WndProc(ref m);
+    }
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        notificationRegistered = WTSRegisterSessionNotification(Handle, NOTIFY_FOR_THIS_SESSION);
+    }
+
+    protected override void OnHandleDestroyed(EventArgs e)
+    {
+        if (notificationRegistered)
+        {
+            WTSUnRegisterSessionNotification(Handle);
+            notificationRegistered = false;
+        }
+
+        base.OnHandleDestroyed(e);
+    }
+
+    void OnZOrderTimerTick(object sender, EventArgs e)
+    {
+        UpdateZOrder(isTrayPopupVisible());
+    }
+
+    bool ShouldBeTopMost()
+    {
+        if (IsBootTopMostActive())
+        {
+            return true;
+        }
+
+        var inputInfo = new LASTINPUTINFO();
+        inputInfo.cbSize = (uint)Marshal.SizeOf(typeof(LASTINPUTINFO));
+
+        if (!GetLastInputInfo(ref inputInfo))
+        {
+            if (!hasReportedInputInfoError)
+            {
+                System.Diagnostics.Trace.WriteLine(new Win32Exception(Marshal.GetLastWin32Error()).Message);
+                hasReportedInputInfoError = true;
+            }
+
+            return false;
+        }
+
+        hasReportedInputInfoError = false;
+        uint idleMilliseconds = unchecked((uint)Environment.TickCount - inputInfo.dwTime);
+        return idleMilliseconds >= Setting.Banner.IdleTopMostMilliseconds;
+    }
+
+    bool IsBootTopMostActive()
+    {
+        uint elapsedSinceStartup = unchecked((uint)Environment.TickCount - startupTickCount);
+        return elapsedSinceStartup < Setting.Banner.BootTopMostMilliseconds;
     }
 
     void MoveToBottomOfZOrder()
@@ -240,6 +328,12 @@ class BannerForm : Form
     {
         if (disposing)
         {
+            if (zOrderTimer != null)
+            {
+                zOrderTimer.Stop();
+                zOrderTimer.Dispose();
+            }
+
             image.Dispose();
         }
 
@@ -255,4 +349,20 @@ class BannerForm : Form
         int width,
         int height,
         uint flags);
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct LASTINPUTINFO
+    {
+        public uint cbSize;
+        public uint dwTime;
+    }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    static extern bool GetLastInputInfo(ref LASTINPUTINFO inputInfo);
+
+    [DllImport("wtsapi32.dll", SetLastError = true)]
+    static extern bool WTSRegisterSessionNotification(IntPtr windowHandle, int flags);
+
+    [DllImport("wtsapi32.dll", SetLastError = true)]
+    static extern bool WTSUnRegisterSessionNotification(IntPtr windowHandle);
 }
