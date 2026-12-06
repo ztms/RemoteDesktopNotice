@@ -18,10 +18,10 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
 
         banner = new BannerForm(tray);
         banner.ShutdownOrRestartRequested += OnShutdownOrRestartRequested;
-        banner.WtsSessionChanged += OnWtsSessionChanged;
+        banner.WTSSessionChanged += OnWTSSessionChanged;
 
         monitor = new WTSSessionMonitor();
-        monitor.StateUpdated += OnSessionStateUpdated;
+        monitor.StateUpdated += OnWTSSessionStateUpdated;
         monitor.UpdateState();
     }
 
@@ -35,7 +35,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
         ExitThread();
     }
 
-    void OnWtsSessionChanged()
+    void OnWTSSessionChanged()
     {
         monitor.UpdateState();
     }
@@ -46,18 +46,18 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
 
         if (monitor.StateHasActiveRemote(state))
         {
-            UpdateShutdownBlockReason(WTSSessionState.ActiveRemote);
+            SetShutdownBlockReason(WTSSessionState.ActiveRemote);
             e.Cancel = true;
             return;
         }
 
         if (state != WTSSessionState.Unknown)
         {
-            UpdateShutdownBlockReason(state);
+            SetShutdownBlockReason(state);
         }
     }
 
-    void OnSessionStateUpdated(WTSSessionState state)
+    void OnWTSSessionStateUpdated(WTSSessionState state)
     {
         tray.UpdateStatus(state);
 
@@ -67,7 +67,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
             return;
         }
 
-        UpdateShutdownBlockReason(state);
+        SetShutdownBlockReason(state);
 
         if (state == WTSSessionState.ActiveRemote)
         {
@@ -84,7 +84,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
         }
     }
 
-    void UpdateShutdownBlockReason(WTSSessionState state)
+    void SetShutdownBlockReason(WTSSessionState state)
     {
         switch (state)
         {

@@ -33,7 +33,7 @@ class BannerForm : Form
     bool isAtBottom;
 
     public event Action<CancelEventArgs> ShutdownOrRestartRequested;
-    public event Action WtsSessionChanged;
+    public event Action WTSSessionChanged;
 
     public BannerForm(TrayIcon tray)
     {
@@ -176,7 +176,7 @@ class BannerForm : Form
 
         if (m.Msg == WM_WTSSESSION_CHANGE)
         {
-            Action handler = WtsSessionChanged;
+            Action handler = WTSSessionChanged;
             if (handler != null)
             {
                 handler();
