@@ -12,18 +12,30 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
 
     public ApplicationContext()
     {
-        tray = new TrayIcon();
-        tray.PopupOpening += OnTrayPopupOpening;
-        tray.ThemeChanged += OnTrayThemeChanged;
-        tray.ExitClicked += OnTrayExitClicked;
+        try
+        {
+            tray = new TrayIcon();
+            tray.PopupOpening += OnTrayPopupOpening;
+            tray.ThemeChanged += OnTrayThemeChanged;
+            tray.ExitClicked += OnTrayExitClicked;
 
-        banner = new BannerForm(tray);
-        banner.ShutdownOrRestartRequested += OnShutdownOrRestartRequested;
-        banner.WTSSessionChanged += OnWTSSessionChanged;
+            banner = new BannerForm(tray);
+            banner.ShutdownOrRestartRequested += OnShutdownOrRestartRequested;
+            banner.WTSSessionChanged += OnWTSSessionChanged;
 
-        monitor = new WTSSessionMonitor();
-        monitor.StateUpdated += OnWTSSessionStateUpdated;
-        monitor.UpdateState();
+            tray.SetTheme(banner.Theme);
+
+            monitor = new WTSSessionMonitor();
+            monitor.StateUpdated += OnWTSSessionStateUpdated;
+            monitor.UpdateState();
+        }
+        catch
+        {
+            if (monitor != null) monitor.Dispose();
+            if (banner != null) banner.Dispose();
+            if (tray != null) tray.Dispose();
+            throw;
+        }
     }
 
     void OnTrayPopupOpening()
@@ -87,6 +99,11 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
 
     void SetShutdownBlockReason(WTSSessionState state)
     {
+        if (!banner.IsHandleCreated)
+        {
+            return;
+        }
+
         switch (state)
         {
             case WTSSessionState.ActiveRemote:

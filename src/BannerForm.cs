@@ -29,8 +29,9 @@ class BannerForm : Form
 
     Timer timer;
     Image image;
-    PictureBox box;
     TrayIcon tray;
+    PictureBox box;
+    BannerTheme theme;
     uint bootTickCount;
     bool notificationRegistered;
     bool isTopMost;
@@ -63,6 +64,8 @@ class BannerForm : Form
         timer.Interval = Setting.UserInput_Polling_Milliseconds;
         timer.Tick += OnTimerTick;
         timer.Start();
+
+        SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
     }
 
     protected override CreateParams CreateParams
@@ -107,6 +110,11 @@ class BannerForm : Form
         isBottom = false;
     }
 
+    public BannerTheme Theme
+    {
+        get { return theme; }
+    }
+
     public void SetTheme(BannerTheme theme)
     {
         if (image != null)
@@ -115,6 +123,8 @@ class BannerForm : Form
         }
         box.Image = image = LoadImage(theme);
         box.Size = Size = image.Size;
+        this.theme = theme;
+        Position();
     }
 
     public void ForceTopMost()
@@ -278,11 +288,23 @@ class BannerForm : Form
         return moved;
     }
 
+    void OnDisplaySettingsChanged(object sender, EventArgs e)
+    {
+        if (Visible)
+        {
+            Position();
+        }
+    }
+
     void Position()
     {
         Screen screen = Screen.PrimaryScreen;
         if (screen == null)
         {
+            if (Screen.AllScreens.Length == 0)
+            {
+                return;
+            }
             screen = Screen.AllScreens[0];
         }
 
@@ -362,6 +384,8 @@ class BannerForm : Form
     {
         if (disposing)
         {
+            SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
+
             if (timer != null)
             {
                 timer.Stop();

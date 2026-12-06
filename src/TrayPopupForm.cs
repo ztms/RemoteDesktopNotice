@@ -8,6 +8,8 @@ class TrayPopupForm : Form
     const string BuildTimestampResourceName = "BuildTimestamp";
 
     Label statusValue;
+    RadioButton darkThemeRadio;
+    RadioButton lightThemeRadio;
     Font baseFont;
     Font statusValueFont;
     Font timestampFont;
@@ -56,7 +58,7 @@ class TrayPopupForm : Form
         timestampLabel.Anchor = AnchorStyles.None;
         timestampLabel.Margin = new Padding(0, 0, 0, 12);
 
-        var darkThemeRadio = new RadioButton();
+        darkThemeRadio = new RadioButton();
         darkThemeRadio.Text = Setting.Tray_Theme_Dark;
         darkThemeRadio.AutoSize = true;
         darkThemeRadio.Checked = true;
@@ -73,7 +75,7 @@ class TrayPopupForm : Form
             }
         };
 
-        var lightThemeRadio = new RadioButton();
+        lightThemeRadio = new RadioButton();
         lightThemeRadio.Text = Setting.Tray_Theme_Light;
         lightThemeRadio.AutoSize = true;
         lightThemeRadio.Margin = new Padding(0);
@@ -142,6 +144,12 @@ class TrayPopupForm : Form
     public string StatusText
     {
         get { return statusValue.Text; }
+    }
+
+    public void SetTheme(BannerTheme theme)
+    {
+        darkThemeRadio.Checked = theme == BannerTheme.Dark;
+        lightThemeRadio.Checked = theme == BannerTheme.Light;
     }
 
     public void SetStatus(string text, Color color)

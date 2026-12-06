@@ -14,36 +14,49 @@ class TrayIcon : IDisposable
 
     public TrayIcon()
     {
-        appIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
-        popup = new TrayPopupForm();
-        popup.ThemeChanged += delegate(BannerTheme theme)
+        try
         {
-            Action<BannerTheme> handler = ThemeChanged;
-            if (handler != null)
+            appIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+            popup = new TrayPopupForm();
+            popup.ThemeChanged += delegate(BannerTheme theme)
             {
-                handler(theme);
-            }
-        };
-        popup.ExitClicked += delegate
+                Action<BannerTheme> handler = ThemeChanged;
+                if (handler != null)
+                {
+                    handler(theme);
+                }
+            };
+            popup.ExitClicked += delegate
+            {
+                Action handler = ExitClicked;
+                if (handler != null)
+                {
+                    handler();
+                }
+            };
+
+            icon = new NotifyIcon();
+            icon.Icon = appIcon;
+            icon.MouseUp += OnIconMouseUp;
+            icon.Visible = true;
+
+            UpdateStatus(WTSSessionState.Unknown);
+        }
+        catch
         {
-            Action handler = ExitClicked;
-            if (handler != null)
-            {
-                handler();
-            }
-        };
-
-        icon = new NotifyIcon();
-        icon.Icon = appIcon;
-        icon.MouseUp += OnIconMouseUp;
-        icon.Visible = true;
-
-        UpdateStatus(WTSSessionState.Unknown);
+            Dispose();
+            throw;
+        }
     }
 
     public bool IsPopupVisible
     {
         get { return popup.Visible; }
+    }
+
+    public void SetTheme(BannerTheme theme)
+    {
+        popup.SetTheme(theme);
     }
 
     public void UpdateStatus(WTSSessionState state)
@@ -99,9 +112,18 @@ class TrayIcon : IDisposable
 
     public void Dispose()
     {
-        icon.Visible = false;
-        icon.Dispose();
-        appIcon.Dispose();
-        popup.Dispose();
+        if (icon != null)
+        {
+            icon.Visible = false;
+            icon.Dispose();
+        }
+        if (appIcon != null)
+        {
+            appIcon.Dispose();
+        }
+        if (popup != null)
+        {
+            popup.Dispose();
+        }
     }
 }
