@@ -16,7 +16,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
         tray.PopupOpening += OnTrayPopupOpening;
         tray.ExitClicked += OnTrayExitClicked;
 
-        banner = new BannerForm(tray);
+        banner = new BannerForm();
         banner.ShutdownOrRestartRequested += OnShutdownOrRestartRequested;
         banner.WTSSessionChanged += OnWTSSessionChanged;
 

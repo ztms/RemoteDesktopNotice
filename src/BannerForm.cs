@@ -25,7 +25,6 @@ class BannerForm : Form
     Image image;
     PictureBox box;
     Timer timer;
-    TrayIcon tray;
     uint bootTickCount;
     bool notificationRegistered;
     bool isBottom;
@@ -33,9 +32,8 @@ class BannerForm : Form
     public event Action<CancelEventArgs> ShutdownOrRestartRequested;
     public event Action WTSSessionChanged;
 
-    public BannerForm(TrayIcon tray)
+    public BannerForm()
     {
-        this.tray = tray;
         bootTickCount = unchecked((uint)Environment.TickCount);
         image = LoadImage();
         Text = Path.GetFileNameWithoutExtension(Application.ExecutablePath);
@@ -125,7 +123,7 @@ class BannerForm : Form
 
         if (ShouldBeTopMost())
         {
-            if (!TopMost && !tray.IsPopupVisible)
+            if (!TopMost)
             {
                 TopMost = true;
             }
