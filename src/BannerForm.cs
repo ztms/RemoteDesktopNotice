@@ -24,7 +24,7 @@ class BannerForm : Form
 
     Image image;
     PictureBox box;
-    Timer zOrderTimer;
+    Timer timer;
     TrayIcon tray;
     uint startupTickCount;
     bool notificationRegistered;
@@ -55,10 +55,10 @@ class BannerForm : Form
 
         CreateHandle();
 
-        zOrderTimer = new Timer();
-        zOrderTimer.Interval = Setting.Banner.InputCheckMilliseconds;
-        zOrderTimer.Tick += OnZOrderTimerTick;
-        zOrderTimer.Start();
+        timer = new Timer();
+        timer.Interval = Setting.Banner.InputCheckMilliseconds;
+        timer.Tick += OnTimerTick;
+        timer.Start();
     }
 
     protected override CreateParams CreateParams
@@ -186,7 +186,7 @@ class BannerForm : Form
         base.OnHandleDestroyed(e);
     }
 
-    void OnZOrderTimerTick(object sender, EventArgs e)
+    void OnTimerTick(object sender, EventArgs e)
     {
         RefreshZOrder();
     }
@@ -299,10 +299,10 @@ class BannerForm : Form
     {
         if (disposing)
         {
-            if (zOrderTimer != null)
+            if (timer != null)
             {
-                zOrderTimer.Stop();
-                zOrderTimer.Dispose();
+                timer.Stop();
+                timer.Dispose();
             }
 
             image.Dispose();
