@@ -4,6 +4,7 @@ using System.Drawing;
 using System.IO;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using Microsoft.Win32;
 
 class BannerForm : Form
 {
@@ -54,7 +55,7 @@ class BannerForm : Form
         box.BackColor = Color.Transparent;
         box.SizeMode = PictureBoxSizeMode.Normal;
 
-        SetTheme(BannerTheme.Dark);
+        SetTheme(GetDefaultTheme());
         Controls.Add(box);
         CreateHandle();
 
@@ -305,6 +306,29 @@ class BannerForm : Form
             default:
                 throw new InvalidOperationException("未対応のバナー表示位置です: " + position);
         }
+    }
+
+    static BannerTheme GetDefaultTheme()
+    {
+        try
+        {
+            using (RegistryKey key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"))
+            {
+                if (key != null)
+                {
+                    object value = key.GetValue("SystemUsesLightTheme");
+                    if (value is int && (int)value != 0)
+                    {
+                        return BannerTheme.Light;
+                    }
+                }
+            }
+        }
+        catch
+        {
+        }
+
+        return BannerTheme.Dark;
     }
 
     static Image LoadImage(BannerTheme theme)
