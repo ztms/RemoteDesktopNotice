@@ -27,7 +27,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
 
     void OnTrayPopupOpening()
     {
-        banner.EnsureAtBottomIfVisible();
+        banner.DisableTopMost();
     }
 
     void OnTrayExitClicked()

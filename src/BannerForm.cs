@@ -30,7 +30,7 @@ class BannerForm : Form
     bool notificationRegistered;
     bool hasReportedInputInfoError;
     bool hasReportedZOrderError;
-    bool isAtBottom;
+    bool isBottom;
 
     public event Action<CancelEventArgs> ShutdownOrRestartRequested;
     public event Action WTSSessionChanged;
@@ -102,14 +102,14 @@ class BannerForm : Form
             TopMost = false;
         }
 
-        isAtBottom = false;
+        isBottom = false;
     }
 
-    public void EnsureAtBottomIfVisible()
+    public void DisableTopMost()
     {
-        if (Visible && (TopMost || !isAtBottom))
+        if (TopMost)
         {
-            MoveToBottomOfZOrder();
+            TopMost = false;
         }
     }
 
@@ -121,26 +121,21 @@ class BannerForm : Form
             {
                 TopMost = false;
             }
-            isAtBottom = false;
-            return;
-        }
-
-        if (tray.IsPopupVisible)
-        {
+            isBottom = false;
             return;
         }
 
         if (ShouldBeTopMost())
         {
-            if (!TopMost)
+            if (!TopMost && !tray.IsPopupVisible)
             {
                 TopMost = true;
             }
-            isAtBottom = false;
+            isBottom = false;
         }
-        else if (TopMost || !isAtBottom)
+        else if (TopMost || !isBottom)
         {
-            MoveToBottomOfZOrder();
+            MoveToBottom();
         }
     }
 
@@ -230,7 +225,7 @@ class BannerForm : Form
         return elapsedSinceStartup < Setting.Banner.BootTopMostMilliseconds;
     }
 
-    void MoveToBottomOfZOrder()
+    void MoveToBottom()
     {
         if (TopMost)
         {
@@ -252,12 +247,12 @@ class BannerForm : Form
                 hasReportedZOrderError = true;
             }
 
-            isAtBottom = false;
+            isBottom = false;
             return;
         }
 
         hasReportedZOrderError = false;
-        isAtBottom = true;
+        isBottom = true;
     }
 
     void Position()
