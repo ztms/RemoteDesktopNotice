@@ -47,10 +47,10 @@ class BannerForm : Form
         bootTickCount = unchecked((uint)Environment.TickCount);
 
         Text = Path.GetFileNameWithoutExtension(Application.ExecutablePath);
+        Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         FormBorderStyle = FormBorderStyle.None;
-        ShowInTaskbar = false;
         StartPosition = FormStartPosition.Manual;
-        BackColor = Color.Firebrick;
+        ShowInTaskbar = false;
 
         box = new PictureBox();
         box.Location = Point.Empty;
