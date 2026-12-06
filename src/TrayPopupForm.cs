@@ -10,8 +10,7 @@ class TrayPopupForm : Form
     Label headline;
     Label status;
     Label timestamp;
-    RadioButton dark;
-    RadioButton light;
+    CheckBox darkTheme;
     Button exitButton;
     Color borderColor = Color.FromArgb(190, 190, 190);
     Color statusDarkColor = Setting.WTSSession_Unknown_DarkColor;
@@ -61,42 +60,18 @@ class TrayPopupForm : Form
         timestamp.Anchor = AnchorStyles.None;
         timestamp.Margin = new Padding(0, 0, 0, 12);
 
-        dark = new RadioButton();
-        dark.Text = Setting.Tray_Theme_Dark;
-        dark.AutoSize = true;
-        dark.Margin = new Padding(0, 0, 12, 0);
-        dark.CheckedChanged += delegate
+        darkTheme = new CheckBox();
+        darkTheme.Text = Setting.Tray_Theme_Dark;
+        darkTheme.AutoSize = true;
+        darkTheme.Anchor = AnchorStyles.None;
+        darkTheme.Margin = new Padding(0, 0, 0, 12);
+        darkTheme.CheckedChanged += delegate
         {
-            if (dark.Checked)
-            {
-                ApplyTheme(BannerTheme.Dark);
-                Action<BannerTheme> handler = ThemeChanged;
-                if (handler != null) handler(BannerTheme.Dark);
-            }
+            BannerTheme theme = darkTheme.Checked ? BannerTheme.Dark : BannerTheme.Light;
+            ApplyTheme(theme);
+            Action<BannerTheme> handler = ThemeChanged;
+            if (handler != null) handler(theme);
         };
-
-        light = new RadioButton();
-        light.Text = Setting.Tray_Theme_Light;
-        light.AutoSize = true;
-        light.Margin = new Padding(0);
-        light.CheckedChanged += delegate
-        {
-            if (light.Checked)
-            {
-                ApplyTheme(BannerTheme.Light);
-                Action<BannerTheme> handler = ThemeChanged;
-                if (handler != null) handler(BannerTheme.Light);
-            }
-        };
-
-        var themePanel = new FlowLayoutPanel();
-        themePanel.AutoSize = true;
-        themePanel.AutoSizeMode = AutoSizeMode.GrowAndShrink;
-        themePanel.WrapContents = false;
-        themePanel.Anchor = AnchorStyles.None;
-        themePanel.Margin = new Padding(3, 0, 0, 12);
-        themePanel.Controls.Add(dark);
-        themePanel.Controls.Add(light);
 
         exitButton = new Button();
         exitButton.Text = Setting.Tray_ExitButton;
@@ -122,7 +97,7 @@ class TrayPopupForm : Form
         layout.RowCount = 5;
         layout.Controls.Add(headline, 0, 0);
         layout.Controls.Add(status, 0, 1);
-        layout.Controls.Add(themePanel, 0, 2);
+        layout.Controls.Add(darkTheme, 0, 2);
         layout.Controls.Add(timestamp, 0, 3);
         layout.Controls.Add(exitButton, 0, 4);
         Controls.Add(layout);
@@ -141,8 +116,7 @@ class TrayPopupForm : Form
 
     public void SetTheme(BannerTheme theme)
     {
-        dark.Checked = theme == BannerTheme.Dark;
-        light.Checked = theme == BannerTheme.Light;
+        darkTheme.Checked = theme == BannerTheme.Dark;
         ApplyTheme(theme);
     }
 
@@ -155,8 +129,7 @@ class TrayPopupForm : Form
             headline.ForeColor = Color.FromArgb(170, 170, 170);
             status.ForeColor = statusDarkColor;
             timestamp.ForeColor = Color.FromArgb(170, 170, 170);
-            dark.ForeColor = Color.FromArgb(240, 240, 240);
-            light.ForeColor = Color.FromArgb(240, 240, 240);
+            darkTheme.ForeColor = Color.FromArgb(240, 240, 240);
             exitButton.BackColor = Color.FromArgb(52, 52, 52);
             exitButton.ForeColor = Color.FromArgb(240, 240, 240);
             exitButton.FlatAppearance.BorderColor = Color.FromArgb(85, 85, 85);
@@ -170,8 +143,7 @@ class TrayPopupForm : Form
             headline.ForeColor = SystemColors.GrayText;
             status.ForeColor = statusLightColor;
             timestamp.ForeColor = SystemColors.GrayText;
-            dark.ForeColor = SystemColors.ControlText;
-            light.ForeColor = SystemColors.ControlText;
+            darkTheme.ForeColor = SystemColors.ControlText;
             exitButton.BackColor = Color.FromArgb(240, 240, 240);
             exitButton.ForeColor = SystemColors.ControlText;
             exitButton.FlatAppearance.BorderColor = Color.FromArgb(190, 190, 190);
@@ -187,7 +159,7 @@ class TrayPopupForm : Form
         status.Text = text;
         statusDarkColor = darkColor;
         statusLightColor = lightColor;
-        status.ForeColor = dark.Checked ? statusDarkColor : statusLightColor;
+        status.ForeColor = darkTheme.Checked ? statusDarkColor : statusLightColor;
     }
 
     public void ShowAtCursor()
