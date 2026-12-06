@@ -1,8 +1,10 @@
 # Remote Desktop Notice
 
-Windowsリモートデスクトップ接続先PCをうっかりシャットダウンしないよう注意喚起するユーティリティです。
+Windowsリモートデスクトップ先PCをうっかりシャットダウンしないようにそっと注意喚起するユーティリティです。
 
-![Remote Desktop Notice banner](assets/Banner.png)
+<p align="center">
+  <img src="assets/Banner.png" alt="Remote Desktop Notice banner">
+</p>
 
 ## 機能
 
