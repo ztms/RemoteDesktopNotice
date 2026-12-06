@@ -20,6 +20,8 @@ class BannerForm : Form
     const uint SWP_NOSIZE = 0x0001;
     const uint SWP_NOMOVE = 0x0002;
     const uint SWP_NOACTIVATE = 0x0010;
+    static IntPtr HWND_TOPMOST = new IntPtr(-1);
+    static IntPtr HWND_NOTOPMOST = new IntPtr(-2);
     static IntPtr HWND_BOTTOM = new IntPtr(1);
 
     Image image;
@@ -27,6 +29,7 @@ class BannerForm : Form
     Timer timer;
     uint bootTickCount;
     bool notificationRegistered;
+    bool isTopMost;
     bool isBottom;
 
     public event Action<CancelEventArgs> ShutdownOrRestartRequested;
@@ -93,9 +96,9 @@ class BannerForm : Form
             Hide();
         }
 
-        if (TopMost)
+        if (isTopMost)
         {
-            TopMost = false;
+            SetTopMost(false);
         }
 
         isBottom = false;
@@ -103,9 +106,9 @@ class BannerForm : Form
 
     public void DisableTopMost()
     {
-        if (TopMost)
+        if (isTopMost)
         {
-            TopMost = false;
+            SetTopMost(false);
         }
     }
 
@@ -113,9 +116,9 @@ class BannerForm : Form
     {
         if (!Visible)
         {
-            if (TopMost)
+            if (isTopMost)
             {
-                TopMost = false;
+                SetTopMost(false);
             }
             isBottom = false;
             return;
@@ -123,13 +126,13 @@ class BannerForm : Form
 
         if (ShouldBeTopMost())
         {
-            if (!TopMost)
+            if (!isTopMost)
             {
-                TopMost = true;
+                SetTopMost(true);
             }
             isBottom = false;
         }
-        else if (TopMost || !isBottom)
+        else if (isTopMost || !isBottom)
         {
             MoveToBottom();
         }
@@ -216,9 +219,10 @@ class BannerForm : Form
 
     void MoveToBottom()
     {
-        if (TopMost)
+        if (isTopMost && !SetTopMost(false))
         {
-            TopMost = false;
+            isBottom = false;
+            return;
         }
 
         if (!IsHandleCreated)
@@ -235,6 +239,24 @@ class BannerForm : Form
         }
 
         isBottom = true;
+    }
+
+    bool SetTopMost(bool value)
+    {
+        if (!IsHandleCreated)
+        {
+            return false;
+        }
+
+        IntPtr insertAfter = value ? HWND_TOPMOST : HWND_NOTOPMOST;
+        bool moved = SetWindowPos(Handle, insertAfter, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+
+        if (moved)
+        {
+            isTopMost = value;
+        }
+
+        return moved;
     }
 
     void Position()
