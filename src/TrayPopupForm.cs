@@ -13,7 +13,6 @@ class TrayPopupForm : Form
     RadioButton dark;
     RadioButton light;
     Button exitButton;
-    BannerTheme currentTheme = BannerTheme.Dark;
     Color borderColor = Color.FromArgb(190, 190, 190);
     Color statusDarkColor = Setting.WTSSession_Unknown_DarkColor;
     Color statusLightColor = Setting.WTSSession_Unknown_LightColor;
@@ -26,18 +25,17 @@ class TrayPopupForm : Form
 
     public TrayPopupForm()
     {
-        FormBorderStyle = FormBorderStyle.None;
-        ShowInTaskbar = false;
-        TopMost = true;
+        AutoSizeMode = AutoSizeMode.GrowAndShrink;
         StartPosition = FormStartPosition.Manual;
+        FormBorderStyle = FormBorderStyle.None;
         BackColor = SystemColors.Window;
         Padding = new Padding(1);
-        AutoSize = true;
-        AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        ShowInTaskbar = false;
         KeyPreview = true;
+        AutoSize = true;
+        TopMost = true;
 
-        baseFont = new Font("Yu Gothic UI", Font.Size, FontStyle.Regular);
-        Font = baseFont;
+        Font = baseFont = new Font("Yu Gothic UI", Font.Size, FontStyle.Regular);
         statusFont = new Font(baseFont.FontFamily, baseFont.Size + 5f, FontStyle.Bold);
         timestampFont = new Font("Consolas", Math.Max(7.5f, baseFont.Size - 1.5f), FontStyle.Regular);
 
@@ -66,7 +64,6 @@ class TrayPopupForm : Form
         dark = new RadioButton();
         dark.Text = Setting.Tray_Theme_Dark;
         dark.AutoSize = true;
-        dark.Checked = true;
         dark.Margin = new Padding(0, 0, 12, 0);
         dark.CheckedChanged += delegate
         {
@@ -135,8 +132,6 @@ class TrayPopupForm : Form
         {
             if (e.KeyCode == Keys.Escape) Hide();
         };
-
-        ApplyTheme(BannerTheme.Dark);
     }
 
     public string StatusText
@@ -153,7 +148,6 @@ class TrayPopupForm : Form
 
     void ApplyTheme(BannerTheme theme)
     {
-        currentTheme = theme;
         if (theme == BannerTheme.Dark)
         {
             BackColor = Color.FromArgb(38, 38, 38);
@@ -193,7 +187,7 @@ class TrayPopupForm : Form
         status.Text = text;
         statusDarkColor = darkColor;
         statusLightColor = lightColor;
-        status.ForeColor = currentTheme == BannerTheme.Dark ? statusDarkColor : statusLightColor;
+        status.ForeColor = dark.Checked ? statusDarkColor : statusLightColor;
     }
 
     public void ShowAtCursor()
@@ -206,11 +200,8 @@ class TrayPopupForm : Form
         int y = cursor.Y - Height;
 
         if (x + Width > workingArea.Right) x = workingArea.Right - Width;
-
         if (x < workingArea.Left) x = workingArea.Left;
-
         if (y < workingArea.Top) y = workingArea.Top;
-
         if (y + Height > workingArea.Bottom) y = workingArea.Bottom - Height;
 
         Location = new Point(x, y);
