@@ -11,9 +11,9 @@ class BannerForm : Form
 
     const int WM_WTSSESSION_CHANGE = 0x02B1;
     const int WM_QUERYENDSESSION = 0x0011;
+    const int NOTIFY_FOR_THIS_SESSION = 0;
     const long ENDSESSION_CLOSEAPP = 0x00000001L;
     const long ENDSESSION_LOGOFF = 0x80000000L;
-    const int NOTIFY_FOR_THIS_SESSION = 0;
 
     const int WS_EX_TOOLWINDOW = 0x00000080;
     const int WS_EX_NOACTIVATE = 0x08000000;
@@ -26,7 +26,7 @@ class BannerForm : Form
     PictureBox box;
     Timer timer;
     TrayIcon tray;
-    uint startupTickCount;
+    uint bootTickCount;
     bool notificationRegistered;
     bool isBottom;
 
@@ -36,7 +36,7 @@ class BannerForm : Form
     public BannerForm(TrayIcon tray)
     {
         this.tray = tray;
-        startupTickCount = unchecked((uint)Environment.TickCount);
+        bootTickCount = unchecked((uint)Environment.TickCount);
         image = LoadImage();
         Text = Path.GetFileNameWithoutExtension(Application.ExecutablePath);
         FormBorderStyle = FormBorderStyle.None;
@@ -193,7 +193,7 @@ class BannerForm : Form
 
     bool ShouldBeTopMost()
     {
-        if (IsBootTopMostActive())
+        if (IsBootTopMost())
         {
             return true;
         }
@@ -210,10 +210,10 @@ class BannerForm : Form
         return idleMilliseconds >= Setting.Banner_TopMost_Idle_Milliseconds;
     }
 
-    bool IsBootTopMostActive()
+    bool IsBootTopMost()
     {
-        uint elapsedSinceStartup = unchecked((uint)Environment.TickCount - startupTickCount);
-        return elapsedSinceStartup < Setting.Banner_TopMost_Boot_Milliseconds;
+        uint time = unchecked((uint)Environment.TickCount - bootTickCount);
+        return time < Setting.Banner_TopMost_Boot_Milliseconds;
     }
 
     void MoveToBottom()
