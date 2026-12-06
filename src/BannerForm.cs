@@ -7,7 +7,8 @@ using System.Windows.Forms;
 
 class BannerForm : Form
 {
-    const string ImageResourceName = "BannerImage";
+    const string BannerDarkResource = "BannerDark";
+    const string BannerLightResource = "BannerLight";
 
     const int WM_WTSSESSION_CHANGE = 0x02B1;
     const int WM_QUERYENDSESSION = 0x0011;
@@ -25,9 +26,10 @@ class BannerForm : Form
     static IntPtr HWND_NOTOPMOST = new IntPtr(-2);
     static IntPtr HWND_BOTTOM = new IntPtr(1);
 
+    Timer timer;
     Image image;
     PictureBox box;
-    Timer timer;
+    TrayIcon tray;
     uint bootTickCount;
     bool notificationRegistered;
     bool isTopMost;
@@ -36,25 +38,24 @@ class BannerForm : Form
     public event Action<CancelEventArgs> ShutdownOrRestartRequested;
     public event Action WTSSessionChanged;
 
-    public BannerForm()
+    public BannerForm(TrayIcon tray)
     {
+        this.tray = tray;
         bootTickCount = unchecked((uint)Environment.TickCount);
-        image = LoadImage();
+
         Text = Path.GetFileNameWithoutExtension(Application.ExecutablePath);
         FormBorderStyle = FormBorderStyle.None;
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.Manual;
         BackColor = Color.Firebrick;
-        Size = image.Size;
 
         box = new PictureBox();
         box.Location = Point.Empty;
-        box.Size = image.Size;
         box.BackColor = Color.Transparent;
         box.SizeMode = PictureBoxSizeMode.Normal;
-        box.Image = image;
-        Controls.Add(box);
 
+        SetTheme(BannerTheme.Dark);
+        Controls.Add(box);
         CreateHandle();
 
         timer = new Timer();
@@ -105,11 +106,22 @@ class BannerForm : Form
         isBottom = false;
     }
 
-    public void DisableTopMost()
+    public void SetTheme(BannerTheme theme)
     {
-        if (isTopMost)
+        if (image != null)
         {
-            SetTopMost(false);
+            image.Dispose();
+        }
+        box.Image = image = LoadImage(theme);
+        box.Size = Size = image.Size;
+    }
+
+    public void ForceTopMost()
+    {
+        if (Visible)
+        {
+            SetTopMost(true);
+            isBottom = false;
         }
     }
 
@@ -135,7 +147,7 @@ class BannerForm : Form
         }
         else if (isTopMost || !isBottom)
         {
-            MoveToBottom();
+            SetBottom();
         }
     }
 
@@ -200,6 +212,11 @@ class BannerForm : Form
             return true;
         }
 
+        if (tray.IsPopupVisible)
+        {
+            return true;
+        }
+
         var inputInfo = new LASTINPUTINFO();
         inputInfo.cbSize = (uint)Marshal.SizeOf(typeof(LASTINPUTINFO));
 
@@ -218,7 +235,7 @@ class BannerForm : Form
         return time < Setting.Banner_TopMost_Boot_Milliseconds;
     }
 
-    void MoveToBottom()
+    void SetBottom()
     {
         if (isTopMost && !SetTopMost(false))
         {
@@ -290,20 +307,21 @@ class BannerForm : Form
         }
     }
 
-    static Image LoadImage()
+    static Image LoadImage(BannerTheme theme)
     {
-        Stream imageStream = typeof(BannerForm).Assembly.GetManifestResourceStream(ImageResourceName);
+        string resource = theme == BannerTheme.Light ? BannerLightResource : BannerDarkResource;
+        Stream stream = typeof(BannerForm).Assembly.GetManifestResourceStream(resource);
 
-        if (imageStream == null)
+        if (stream == null)
         {
-            throw new InvalidDataException("埋め込み画像リソースが見つかりません: " + ImageResourceName);
+            throw new InvalidDataException("埋め込み画像リソースが見つかりません: " + resource);
         }
 
-        using (imageStream)
+        using (stream)
         {
             try
             {
-                using (Image sourceImage = Image.FromStream(imageStream)) return new Bitmap(sourceImage);
+                using (Image image = Image.FromStream(stream)) return new Bitmap(image);
             }
             catch (ArgumentException exception)
             {

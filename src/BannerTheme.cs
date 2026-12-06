@@ -1,0 +1,5 @@
+enum BannerTheme
+{
+    Dark,
+    Light
+}

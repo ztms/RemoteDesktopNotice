@@ -6,6 +6,8 @@ class Setting
     public const string ShutdownBlockReason = "本当にシャットダウンしますか？";
 
     public const string Tray_Headline = "リモートデスクトップ接続中\nかどうか監視しています";
+    public const string Tray_Theme_Dark = "ダーク";
+    public const string Tray_Theme_Light = "ライト";
     public const string Tray_ExitButton = "終了する";
     public const string Tray_BuildTimestamp_Format = "built at\n{0} UTC";
 

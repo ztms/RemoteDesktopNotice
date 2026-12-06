@@ -9,12 +9,21 @@ class TrayIcon : IDisposable
     TrayPopupForm popup;
 
     public event Action PopupOpening;
+    public event Action<BannerTheme> ThemeChanged;
     public event Action ExitClicked;
 
     public TrayIcon()
     {
         appIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         popup = new TrayPopupForm();
+        popup.ThemeChanged += delegate(BannerTheme theme)
+        {
+            Action<BannerTheme> handler = ThemeChanged;
+            if (handler != null)
+            {
+                handler(theme);
+            }
+        };
         popup.ExitClicked += delegate
         {
             Action handler = ExitClicked;
@@ -30,6 +39,11 @@ class TrayIcon : IDisposable
         icon.Visible = true;
 
         UpdateStatus(WTSSessionState.Unknown);
+    }
+
+    public bool IsPopupVisible
+    {
+        get { return popup.Visible; }
     }
 
     public void UpdateStatus(WTSSessionState state)

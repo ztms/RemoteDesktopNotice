@@ -14,9 +14,10 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
     {
         tray = new TrayIcon();
         tray.PopupOpening += OnTrayPopupOpening;
+        tray.ThemeChanged += OnTrayThemeChanged;
         tray.ExitClicked += OnTrayExitClicked;
 
-        banner = new BannerForm();
+        banner = new BannerForm(tray);
         banner.ShutdownOrRestartRequested += OnShutdownOrRestartRequested;
         banner.WTSSessionChanged += OnWTSSessionChanged;
 
@@ -27,7 +28,12 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
 
     void OnTrayPopupOpening()
     {
-        banner.DisableTopMost();
+        banner.ForceTopMost();
+    }
+
+    void OnTrayThemeChanged(BannerTheme theme)
+    {
+        banner.SetTheme(theme);
     }
 
     void OnTrayExitClicked()

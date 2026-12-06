@@ -12,6 +12,7 @@ class TrayPopupForm : Form
     Font statusValueFont;
     Font timestampFont;
 
+    public event Action<BannerTheme> ThemeChanged;
     public event Action ExitClicked;
 
     public TrayPopupForm()
@@ -55,6 +56,48 @@ class TrayPopupForm : Form
         timestampLabel.Anchor = AnchorStyles.None;
         timestampLabel.Margin = new Padding(0, 0, 0, 12);
 
+        var darkThemeRadio = new RadioButton();
+        darkThemeRadio.Text = Setting.Tray_Theme_Dark;
+        darkThemeRadio.AutoSize = true;
+        darkThemeRadio.Checked = true;
+        darkThemeRadio.Margin = new Padding(0, 0, 12, 0);
+        darkThemeRadio.CheckedChanged += delegate
+        {
+            if (darkThemeRadio.Checked)
+            {
+                Action<BannerTheme> handler = ThemeChanged;
+                if (handler != null)
+                {
+                    handler(BannerTheme.Dark);
+                }
+            }
+        };
+
+        var lightThemeRadio = new RadioButton();
+        lightThemeRadio.Text = Setting.Tray_Theme_Light;
+        lightThemeRadio.AutoSize = true;
+        lightThemeRadio.Margin = new Padding(0);
+        lightThemeRadio.CheckedChanged += delegate
+        {
+            if (lightThemeRadio.Checked)
+            {
+                Action<BannerTheme> handler = ThemeChanged;
+                if (handler != null)
+                {
+                    handler(BannerTheme.Light);
+                }
+            }
+        };
+
+        var themePanel = new FlowLayoutPanel();
+        themePanel.AutoSize = true;
+        themePanel.AutoSizeMode = AutoSizeMode.GrowAndShrink;
+        themePanel.WrapContents = false;
+        themePanel.Anchor = AnchorStyles.None;
+        themePanel.Margin = new Padding(3, 0, 0, 12);
+        themePanel.Controls.Add(darkThemeRadio);
+        themePanel.Controls.Add(lightThemeRadio);
+
         var exitButton = new Button();
         exitButton.Text = Setting.Tray_ExitButton;
         exitButton.AutoSize = true;
@@ -78,11 +121,12 @@ class TrayPopupForm : Form
         layout.AutoSize = true;
         layout.AutoSizeMode = AutoSizeMode.GrowAndShrink;
         layout.ColumnCount = 1;
-        layout.RowCount = 4;
+        layout.RowCount = 5;
         layout.Controls.Add(statusTitle, 0, 0);
         layout.Controls.Add(statusValue, 0, 1);
-        layout.Controls.Add(timestampLabel, 0, 2);
-        layout.Controls.Add(exitButton, 0, 3);
+        layout.Controls.Add(themePanel, 0, 2);
+        layout.Controls.Add(timestampLabel, 0, 3);
+        layout.Controls.Add(exitButton, 0, 4);
         Controls.Add(layout);
 
         Deactivate += delegate { Hide(); };
