@@ -20,7 +20,7 @@ class Setting
     public const string WTSSession_ActiveRemote_Text = "接続中";
     public static Color WTSSession_ActiveRemote_Color = Color.ForestGreen;
 
-    public const int WTSSession_Polling_Milliseconds = 2000;
+    public const int WTSSession_Polling_Milliseconds = 10000;
     public const int UserInput_Polling_Milliseconds = 200;
 
     public const uint Banner_TopMost_Boot_Milliseconds = 2000;
