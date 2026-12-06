@@ -105,32 +105,6 @@ class BannerForm : Form
         isAtBottom = false;
     }
 
-    void ApplyZOrder(bool topMost)
-    {
-        if (!Visible)
-        {
-            if (TopMost)
-            {
-                TopMost = false;
-            }
-            isAtBottom = false;
-            return;
-        }
-
-        if (topMost)
-        {
-            if (!TopMost)
-            {
-                TopMost = true;
-            }
-            isAtBottom = false;
-        }
-        else if (TopMost || !isAtBottom)
-        {
-            MoveToBottomOfZOrder();
-        }
-    }
-
     public void EnsureAtBottomIfVisible()
     {
         if (Visible && (TopMost || !isAtBottom))
@@ -143,7 +117,11 @@ class BannerForm : Form
     {
         if (!Visible)
         {
-            ApplyZOrder(false);
+            if (TopMost)
+            {
+                TopMost = false;
+            }
+            isAtBottom = false;
             return;
         }
 
@@ -152,7 +130,18 @@ class BannerForm : Form
             return;
         }
 
-        ApplyZOrder(ShouldBeTopMost());
+        if (ShouldBeTopMost())
+        {
+            if (!TopMost)
+            {
+                TopMost = true;
+            }
+            isAtBottom = false;
+        }
+        else if (TopMost || !isAtBottom)
+        {
+            MoveToBottomOfZOrder();
+        }
     }
 
     protected override void WndProc(ref Message m)
