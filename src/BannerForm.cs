@@ -28,8 +28,6 @@ class BannerForm : Form
     TrayIcon tray;
     uint startupTickCount;
     bool notificationRegistered;
-    bool hasReportedInputInfoError;
-    bool hasReportedZOrderError;
     bool isBottom;
 
     public event Action<CancelEventArgs> ShutdownOrRestartRequested;
@@ -205,16 +203,9 @@ class BannerForm : Form
 
         if (!GetLastInputInfo(ref inputInfo))
         {
-            if (!hasReportedInputInfoError)
-            {
-                System.Diagnostics.Trace.WriteLine(new Win32Exception(Marshal.GetLastWin32Error()).Message);
-                hasReportedInputInfoError = true;
-            }
-
             return false;
         }
 
-        hasReportedInputInfoError = false;
         uint idleMilliseconds = unchecked((uint)Environment.TickCount - inputInfo.dwTime);
         return idleMilliseconds >= Setting.Banner.IdleTopMostMilliseconds;
     }
@@ -241,17 +232,10 @@ class BannerForm : Form
 
         if (!moved)
         {
-            if (!hasReportedZOrderError)
-            {
-                System.Diagnostics.Trace.WriteLine(new Win32Exception(Marshal.GetLastWin32Error()).Message);
-                hasReportedZOrderError = true;
-            }
-
             isBottom = false;
             return;
         }
 
-        hasReportedZOrderError = false;
         isBottom = true;
     }
 
