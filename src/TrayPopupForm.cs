@@ -33,7 +33,7 @@ class TrayPopupForm : Form
 
         var statusTitle = new Label();
         statusTitle.AutoSize = true;
-        statusTitle.Text = Setting.Tray.Headline;
+        statusTitle.Text = Setting.Tray_Headline;
         statusTitle.ForeColor = SystemColors.GrayText;
         statusTitle.TextAlign = ContentAlignment.MiddleCenter;
         statusTitle.Anchor = AnchorStyles.None;
@@ -49,14 +49,14 @@ class TrayPopupForm : Form
         var timestampLabel = new Label();
         timestampLabel.AutoSize = true;
         timestampLabel.Font = timestampFont;
-        timestampLabel.Text = string.Format(Setting.Tray.BuildTimestampFormat, LoadBuildTimestamp());
+        timestampLabel.Text = string.Format(Setting.Tray_BuildTimestamp_Format, LoadBuildTimestamp());
         timestampLabel.ForeColor = SystemColors.GrayText;
         timestampLabel.TextAlign = ContentAlignment.MiddleCenter;
         timestampLabel.Anchor = AnchorStyles.None;
         timestampLabel.Margin = new Padding(0, 0, 0, 12);
 
         var exitButton = new Button();
-        exitButton.Text = Setting.Tray.ExitButtonText;
+        exitButton.Text = Setting.Tray_ExitButton;
         exitButton.AutoSize = true;
         exitButton.Padding = new Padding(10, 2, 10, 2);
         exitButton.MinimumSize = new Size(100, 28);

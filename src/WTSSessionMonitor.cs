@@ -18,7 +18,7 @@ class WTSSessionMonitor : IDisposable
     public WTSSessionMonitor()
     {
         timer = new Timer();
-        timer.Interval = Setting.WTSSessionMonitor.PollingMilliseconds;
+        timer.Interval = Setting.WTSSession_Polling_Milliseconds;
         timer.Tick += OnTimerTick;
         timer.Start();
     }

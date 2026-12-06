@@ -86,7 +86,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
             case WTSSessionState.ActiveRemote:
                 if (!shutdownBlockReasonRegistered)
                 {
-                    shutdownBlockReasonRegistered = ShutdownBlockReasonCreate(banner.Handle, Setting.App.ShutdownBlockReason);
+                    shutdownBlockReasonRegistered = ShutdownBlockReasonCreate(banner.Handle, Setting.ShutdownBlockReason);
                 }
                 break;
             case WTSSessionState.InactiveRemote:

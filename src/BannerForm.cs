@@ -56,7 +56,7 @@ class BannerForm : Form
         CreateHandle();
 
         timer = new Timer();
-        timer.Interval = Setting.Banner.InputCheckMilliseconds;
+        timer.Interval = Setting.UserInput_Polling_Milliseconds;
         timer.Tick += OnTimerTick;
         timer.Start();
     }
@@ -207,13 +207,13 @@ class BannerForm : Form
         }
 
         uint idleMilliseconds = unchecked((uint)Environment.TickCount - inputInfo.dwTime);
-        return idleMilliseconds >= Setting.Banner.IdleTopMostMilliseconds;
+        return idleMilliseconds >= Setting.Banner_TopMost_Idle_Milliseconds;
     }
 
     bool IsBootTopMostActive()
     {
         uint elapsedSinceStartup = unchecked((uint)Environment.TickCount - startupTickCount);
-        return elapsedSinceStartup < Setting.Banner.BootTopMostMilliseconds;
+        return elapsedSinceStartup < Setting.Banner_TopMost_Boot_Milliseconds;
     }
 
     void MoveToBottom()
@@ -249,7 +249,7 @@ class BannerForm : Form
 
         Rectangle area = screen.WorkingArea;
         int x = area.Left + (area.Width - Width) / 2;
-        int y = CalculateTop(Setting.Banner.Position, area, Height);
+        int y = CalculateTop(Setting.Banner_Position, area, Height);
 
         Location = new Point(x, y);
     }
@@ -259,9 +259,9 @@ class BannerForm : Form
         switch (position)
         {
             case BannerPosition.BottomCenter:
-                return area.Bottom - bannerHeight - Setting.Banner.EdgeMarginPixels;
+                return area.Bottom - bannerHeight - Setting.Banner_Margin_Pixels;
             case BannerPosition.TopCenter:
-                return area.Top + Setting.Banner.EdgeMarginPixels;
+                return area.Top + Setting.Banner_Margin_Pixels;
             case BannerPosition.Center:
                 return area.Top + (area.Height - bannerHeight) / 2;
             default:

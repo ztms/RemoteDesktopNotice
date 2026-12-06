@@ -14,13 +14,13 @@ class Program
     {
         if (args.Length == 1)
         {
-            forceRemote = string.Equals(args[0], Setting.App.ForceRemote, StringComparison.OrdinalIgnoreCase);
+            forceRemote = string.Equals(args[0], Setting.ForceRemoteArg, StringComparison.OrdinalIgnoreCase);
         }
 
         if (args.Length > 0 && !forceRemote)
         {
             var exeName = Path.GetFileName(Application.ExecutablePath);
-            var usageText = "使用方法: " + exeName + " [" + Setting.App.ForceRemote + "]";
+            var usageText = "使用方法: " + exeName + " [" + Setting.ForceRemoteArg + "]";
             MessageBox.Show(usageText, "起動オプション", MessageBoxButtons.OK, MessageBoxIcon.Information);
             return;
         }
