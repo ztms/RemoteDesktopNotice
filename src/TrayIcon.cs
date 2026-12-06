@@ -21,18 +21,12 @@ class TrayIcon : IDisposable
             popup.ThemeChanged += delegate(BannerTheme theme)
             {
                 Action<BannerTheme> handler = ThemeChanged;
-                if (handler != null)
-                {
-                    handler(theme);
-                }
+                if (handler != null) handler(theme);
             };
             popup.ExitClicked += delegate
             {
                 Action handler = ExitClicked;
-                if (handler != null)
-                {
-                    handler();
-                }
+                if (handler != null) handler();
             };
 
             icon = new NotifyIcon();
@@ -93,16 +87,10 @@ class TrayIcon : IDisposable
 
     void OnIconMouseUp(object sender, MouseEventArgs e)
     {
-        if (e.Button != MouseButtons.Right && e.Button != MouseButtons.Left)
-        {
-            return;
-        }
+        if (e.Button != MouseButtons.Right && e.Button != MouseButtons.Left) return;
 
         Action handler = PopupOpening;
-        if (handler != null)
-        {
-            handler();
-        }
+        if (handler != null) handler();
 
         if (popup.Visible)
         {

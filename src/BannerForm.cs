@@ -100,11 +100,8 @@ class BannerForm : Form
     public void Disappear()
     {
         if (timer.Enabled) timer.Stop();
-
         if (Visible) Hide();
-
         if (isTopMost) SetTopMost(false);
-
         isBottom = false;
     }
 
@@ -116,7 +113,6 @@ class BannerForm : Form
     public void SetTheme(BannerTheme theme)
     {
         if (image != null && this.theme == theme) return;
-
         if (image != null) image.Dispose();
         box.Image = image = LoadImage(theme);
         box.Size = Size = image.Size;
@@ -207,7 +203,6 @@ class BannerForm : Form
     bool ShouldBeTopMost()
     {
         if (IsBootTopMost()) return true;
-
         if (tray.IsPopupVisible) return true;
 
         var inputInfo = new LASTINPUTINFO();
