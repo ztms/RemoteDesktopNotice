@@ -27,37 +27,25 @@ class WTSSessionMonitor : IDisposable
     {
         WTSSessionState state = GetFreshState();
         Action<WTSSessionState> handler = StateUpdated;
-        if (handler != null)
-        {
-            handler(state);
-        }
+        if (handler != null) handler(state);
     }
 
     public WTSSessionState GetFreshState()
     {
         WTSSessionState state = Program.IsForceRemote() ? WTSSessionState.ActiveRemote : GetSystemState();
 
-        if (state != WTSSessionState.Unknown)
-        {
-            lastKnownState = state;
-        }
+        if (state != WTSSessionState.Unknown) lastKnownState = state;
 
         return state;
     }
 
     public bool StateHasActiveRemote(WTSSessionState state)
     {
-        if (state == WTSSessionState.ActiveRemote)
-        {
-            return true;
-        }
+        if (state == WTSSessionState.ActiveRemote) return true;
 
         if (state == WTSSessionState.Unknown)
         {
-            if (lastKnownState == WTSSessionState.ActiveRemote)
-            {
-                return true;
-            }
+            if (lastKnownState == WTSSessionState.ActiveRemote) return true;
         }
 
         return false;
@@ -108,20 +96,14 @@ class WTSSessionMonitor : IDisposable
 
         try
         {
-            if (buffer == IntPtr.Zero || bytesReturned < 2)
-            {
-                return false;
-            }
+            if (buffer == IntPtr.Zero || bytesReturned < 2) return false;
 
             value = Marshal.ReadInt16(buffer);
             return true;
         }
         finally
         {
-            if (buffer != IntPtr.Zero)
-            {
-                WTSFreeMemory(buffer);
-            }
+            if (buffer != IntPtr.Zero) WTSFreeMemory(buffer);
         }
     }
 
@@ -137,20 +119,14 @@ class WTSSessionMonitor : IDisposable
 
         try
         {
-            if (buffer == IntPtr.Zero || bytesReturned < 4)
-            {
-                return false;
-            }
+            if (buffer == IntPtr.Zero || bytesReturned < 4) return false;
 
             value = Marshal.ReadInt32(buffer);
             return true;
         }
         finally
         {
-            if (buffer != IntPtr.Zero)
-            {
-                WTSFreeMemory(buffer);
-            }
+            if (buffer != IntPtr.Zero) WTSFreeMemory(buffer);
         }
     }
 

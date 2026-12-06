@@ -99,10 +99,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
 
     void SetShutdownBlockReason(WTSSessionState state)
     {
-        if (!banner.IsHandleCreated)
-        {
-            return;
-        }
+        if (!banner.IsHandleCreated) return;
 
         switch (state)
         {

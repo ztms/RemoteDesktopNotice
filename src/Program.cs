@@ -28,10 +28,7 @@ class Program
         bool createdNew;
         using (new System.Threading.Mutex(true, MutexName, out createdNew))
         {
-            if (!createdNew)
-            {
-                return;
-            }
+            if (!createdNew) return;
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);

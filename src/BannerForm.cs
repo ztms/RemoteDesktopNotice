@@ -97,15 +97,9 @@ class BannerForm : Form
 
     public void Disappear()
     {
-        if (Visible)
-        {
-            Hide();
-        }
+        if (Visible) Hide();
 
-        if (isTopMost)
-        {
-            SetTopMost(false);
-        }
+        if (isTopMost) SetTopMost(false);
 
         isBottom = false;
     }
@@ -117,10 +111,7 @@ class BannerForm : Form
 
     public void SetTheme(BannerTheme theme)
     {
-        if (image != null)
-        {
-            image.Dispose();
-        }
+        if (image != null) image.Dispose();
         box.Image = image = LoadImage(theme);
         box.Size = Size = image.Size;
         this.theme = theme;
@@ -140,20 +131,14 @@ class BannerForm : Form
     {
         if (!Visible)
         {
-            if (isTopMost)
-            {
-                SetTopMost(false);
-            }
+            if (isTopMost) SetTopMost(false);
             isBottom = false;
             return;
         }
 
         if (ShouldBeTopMost())
         {
-            if (!isTopMost)
-            {
-                SetTopMost(true);
-            }
+            if (!isTopMost) SetTopMost(true);
             isBottom = false;
         }
         else if (isTopMost || !isBottom)
@@ -185,10 +170,7 @@ class BannerForm : Form
         if (m.Msg == WM_WTSSESSION_CHANGE)
         {
             Action handler = WTSSessionChanged;
-            if (handler != null)
-            {
-                handler();
-            }
+            if (handler != null) handler();
         }
 
         base.WndProc(ref m);
@@ -218,23 +200,14 @@ class BannerForm : Form
 
     bool ShouldBeTopMost()
     {
-        if (IsBootTopMost())
-        {
-            return true;
-        }
+        if (IsBootTopMost()) return true;
 
-        if (tray.IsPopupVisible)
-        {
-            return true;
-        }
+        if (tray.IsPopupVisible) return true;
 
         var inputInfo = new LASTINPUTINFO();
         inputInfo.cbSize = (uint)Marshal.SizeOf(typeof(LASTINPUTINFO));
 
-        if (!GetLastInputInfo(ref inputInfo))
-        {
-            return false;
-        }
+        if (!GetLastInputInfo(ref inputInfo)) return false;
 
         uint time = unchecked((uint)Environment.TickCount - inputInfo.dwTime);
         return time >= Setting.Banner_TopMost_Idle_Milliseconds;
@@ -254,10 +227,7 @@ class BannerForm : Form
             return;
         }
 
-        if (!IsHandleCreated)
-        {
-            return;
-        }
+        if (!IsHandleCreated) return;
 
         bool moved = SetWindowPos(Handle, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
 
@@ -272,28 +242,19 @@ class BannerForm : Form
 
     bool SetTopMost(bool value)
     {
-        if (!IsHandleCreated)
-        {
-            return false;
-        }
+        if (!IsHandleCreated) return false;
 
         IntPtr insertAfter = value ? HWND_TOPMOST : HWND_NOTOPMOST;
         bool moved = SetWindowPos(Handle, insertAfter, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
 
-        if (moved)
-        {
-            isTopMost = value;
-        }
+        if (moved) isTopMost = value;
 
         return moved;
     }
 
     void OnDisplaySettingsChanged(object sender, EventArgs e)
     {
-        if (Visible)
-        {
-            Position();
-        }
+        if (Visible) Position();
     }
 
     void Position()
@@ -301,10 +262,7 @@ class BannerForm : Form
         Screen screen = Screen.PrimaryScreen;
         if (screen == null)
         {
-            if (Screen.AllScreens.Length == 0)
-            {
-                return;
-            }
+            if (Screen.AllScreens.Length == 0) return;
             screen = Screen.AllScreens[0];
         }
 

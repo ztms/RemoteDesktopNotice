@@ -68,10 +68,7 @@ class TrayPopupForm : Form
             if (darkThemeRadio.Checked)
             {
                 Action<BannerTheme> handler = ThemeChanged;
-                if (handler != null)
-                {
-                    handler(BannerTheme.Dark);
-                }
+                if (handler != null) handler(BannerTheme.Dark);
             }
         };
 
@@ -84,10 +81,7 @@ class TrayPopupForm : Form
             if (lightThemeRadio.Checked)
             {
                 Action<BannerTheme> handler = ThemeChanged;
-                if (handler != null)
-                {
-                    handler(BannerTheme.Light);
-                }
+                if (handler != null) handler(BannerTheme.Light);
             }
         };
 
@@ -111,10 +105,7 @@ class TrayPopupForm : Form
         {
             Hide();
             Action handler = ExitClicked;
-            if (handler != null)
-            {
-                handler();
-            }
+            if (handler != null) handler();
         };
 
         var layout = new TableLayoutPanel();
@@ -134,10 +125,7 @@ class TrayPopupForm : Form
         Deactivate += delegate { Hide(); };
         KeyDown += delegate(object sender, KeyEventArgs e)
         {
-            if (e.KeyCode == Keys.Escape)
-            {
-                Hide();
-            }
+            if (e.KeyCode == Keys.Escape) Hide();
         };
     }
 
@@ -167,25 +155,13 @@ class TrayPopupForm : Form
         int x = cursor.X;
         int y = cursor.Y - Height;
 
-        if (x + Width > workingArea.Right)
-        {
-            x = workingArea.Right - Width;
-        }
+        if (x + Width > workingArea.Right) x = workingArea.Right - Width;
 
-        if (x < workingArea.Left)
-        {
-            x = workingArea.Left;
-        }
+        if (x < workingArea.Left) x = workingArea.Left;
 
-        if (y < workingArea.Top)
-        {
-            y = workingArea.Top;
-        }
+        if (y < workingArea.Top) y = workingArea.Top;
 
-        if (y + Height > workingArea.Bottom)
-        {
-            y = workingArea.Bottom - Height;
-        }
+        if (y + Height > workingArea.Bottom) y = workingArea.Bottom - Height;
 
         Location = new Point(x, y);
         Show();
