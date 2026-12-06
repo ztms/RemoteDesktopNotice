@@ -26,8 +26,8 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
             tray.SetTheme(banner.Theme);
 
             monitor = new WTSSessionMonitor();
-            monitor.StateUpdated += OnWTSSessionStateUpdated;
-            monitor.UpdateState();
+            monitor.StateRefreshed += OnWTSSessionStateRefreshed;
+            monitor.RefreshState();
         }
         catch
         {
@@ -55,7 +55,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
 
     void OnWTSSessionChanged()
     {
-        monitor.UpdateState();
+        monitor.RefreshState();
     }
 
     void OnShutdownOrRestartRequested(CancelEventArgs e)
@@ -75,7 +75,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
         }
     }
 
-    void OnWTSSessionStateUpdated(WTSSessionState state)
+    void OnWTSSessionStateRefreshed(WTSSessionState state)
     {
         tray.UpdateStatus(state);
 

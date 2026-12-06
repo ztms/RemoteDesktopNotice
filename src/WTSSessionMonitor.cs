@@ -13,7 +13,7 @@ class WTSSessionMonitor : IDisposable
     Timer timer;
     WTSSessionState lastKnownState = WTSSessionState.Unknown;
 
-    public event Action<WTSSessionState> StateUpdated;
+    public event Action<WTSSessionState> StateRefreshed;
 
     public WTSSessionMonitor()
     {
@@ -23,20 +23,21 @@ class WTSSessionMonitor : IDisposable
         timer.Start();
     }
 
-    public void UpdateState()
+    public void RefreshState()
     {
         WTSSessionState state = GetFreshState();
-        Action<WTSSessionState> handler = StateUpdated;
+        if (state != WTSSessionState.Unknown)
+        {
+            lastKnownState = state;
+        }
+
+        Action<WTSSessionState> handler = StateRefreshed;
         if (handler != null) handler(state);
     }
 
     public WTSSessionState GetFreshState()
     {
-        WTSSessionState state = Program.IsForceRemote() ? WTSSessionState.ActiveRemote : GetSystemState();
-
-        if (state != WTSSessionState.Unknown) lastKnownState = state;
-
-        return state;
+        return Program.IsForceRemote() ? WTSSessionState.ActiveRemote : GetSystemState();
     }
 
     public bool StateHasActiveRemote(WTSSessionState state)
@@ -53,7 +54,7 @@ class WTSSessionMonitor : IDisposable
 
     void OnTimerTick(object sender, EventArgs e)
     {
-        UpdateState();
+        RefreshState();
     }
 
     static WTSSessionState GetSystemState()
