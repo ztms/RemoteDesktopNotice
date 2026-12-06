@@ -204,8 +204,8 @@ class BannerForm : Form
             return false;
         }
 
-        uint idleMilliseconds = unchecked((uint)Environment.TickCount - inputInfo.dwTime);
-        return idleMilliseconds >= Setting.Banner_TopMost_Idle_Milliseconds;
+        uint time = unchecked((uint)Environment.TickCount - inputInfo.dwTime);
+        return time >= Setting.Banner_TopMost_Idle_Milliseconds;
     }
 
     bool IsBootTopMost()
