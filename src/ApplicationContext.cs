@@ -7,7 +7,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
 {
     TrayIcon tray;
     BannerForm banner;
-    TerminalSession session;
+    WTSSessionMonitor monitor;
     bool shutdownBlockReasonRegistered;
 
     public ApplicationContext()
@@ -20,9 +20,9 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
         banner.ShutdownOrRestartRequested += OnShutdownOrRestartRequested;
         banner.WtsSessionChanged += OnWtsSessionChanged;
 
-        session = new TerminalSession();
-        session.StateUpdated += OnSessionStateUpdated;
-        session.UpdateState();
+        monitor = new WTSSessionMonitor();
+        monitor.StateUpdated += OnSessionStateUpdated;
+        monitor.UpdateState();
     }
 
     void OnTrayPopupOpening()
@@ -37,31 +37,31 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
 
     void OnWtsSessionChanged()
     {
-        session.UpdateState();
+        monitor.UpdateState();
     }
 
     void OnShutdownOrRestartRequested(CancelEventArgs e)
     {
-        TerminalSessionState state = session.GetFreshState();
+        WTSSessionState state = monitor.GetFreshState();
 
-        if (session.StateHasActiveRemote(state))
+        if (monitor.StateHasActiveRemote(state))
         {
-            UpdateShutdownBlockReason(TerminalSessionState.ActiveRemote);
+            UpdateShutdownBlockReason(WTSSessionState.ActiveRemote);
             e.Cancel = true;
             return;
         }
 
-        if (state != TerminalSessionState.Unknown)
+        if (state != WTSSessionState.Unknown)
         {
             UpdateShutdownBlockReason(state);
         }
     }
 
-    void OnSessionStateUpdated(TerminalSessionState state)
+    void OnSessionStateUpdated(WTSSessionState state)
     {
         tray.UpdateStatus(state);
 
-        if (state == TerminalSessionState.Unknown)
+        if (state == WTSSessionState.Unknown)
         {
             banner.Disappear();
             return;
@@ -69,7 +69,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
 
         UpdateShutdownBlockReason(state);
 
-        if (state == TerminalSessionState.ActiveRemote)
+        if (state == WTSSessionState.ActiveRemote)
         {
             bool wasVisible = banner.Visible;
             banner.Appear();
@@ -84,18 +84,18 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
         }
     }
 
-    void UpdateShutdownBlockReason(TerminalSessionState state)
+    void UpdateShutdownBlockReason(WTSSessionState state)
     {
         switch (state)
         {
-            case TerminalSessionState.ActiveRemote:
+            case WTSSessionState.ActiveRemote:
                 if (!shutdownBlockReasonRegistered)
                 {
                     shutdownBlockReasonRegistered = ShutdownBlockReasonCreate(banner.Handle, Setting.App.ShutdownBlockReason);
                 }
                 break;
-            case TerminalSessionState.InactiveRemote:
-            case TerminalSessionState.NotRemote:
+            case WTSSessionState.InactiveRemote:
+            case WTSSessionState.NotRemote:
                 if (shutdownBlockReasonRegistered && ShutdownBlockReasonDestroy(banner.Handle))
                 {
                     shutdownBlockReasonRegistered = false;
@@ -106,7 +106,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
 
     protected override void ExitThreadCore()
     {
-        session.Dispose();
+        monitor.Dispose();
         tray.Dispose();
 
         if (shutdownBlockReasonRegistered && banner.IsHandleCreated)

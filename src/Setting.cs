@@ -7,7 +7,7 @@ class Setting
         public const string ForceRemote = "--force-remote";
         public const string ShutdownBlockReason = "本当にシャットダウンしますか？";
     }
-    public class TerminalSession
+    public class WTSSessionMonitor
     {
         public const int PollMilliseconds = 2000;
     }

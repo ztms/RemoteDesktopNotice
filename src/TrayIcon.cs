@@ -29,7 +29,7 @@ class TrayIcon : IDisposable
         icon.MouseUp += OnIconMouseUp;
         icon.Visible = true;
 
-        UpdateStatus(TerminalSessionState.Unknown);
+        UpdateStatus(WTSSessionState.Unknown);
     }
 
     public bool IsPopupVisible
@@ -37,18 +37,18 @@ class TrayIcon : IDisposable
         get { return popup.Visible; }
     }
 
-    public void UpdateStatus(TerminalSessionState state)
+    public void UpdateStatus(WTSSessionState state)
     {
         string statusText;
         Color statusColor;
         switch (state)
         {
-            case TerminalSessionState.NotRemote:
-            case TerminalSessionState.InactiveRemote:
+            case WTSSessionState.NotRemote:
+            case WTSSessionState.InactiveRemote:
                 statusText = Setting.Status.NotRemote.Text;
                 statusColor = Setting.Status.NotRemote.Color;
                 break;
-            case TerminalSessionState.ActiveRemote:
+            case WTSSessionState.ActiveRemote:
                 statusText = Setting.Status.ActiveRemote.Text;
                 statusColor = Setting.Status.ActiveRemote.Color;
                 break;

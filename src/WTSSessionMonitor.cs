@@ -3,7 +3,7 @@ using System.Diagnostics;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
 
-class TerminalSession : IDisposable
+class WTSSessionMonitor : IDisposable
 {
     const int WTS_CONNECTSTATE_CLASS = 8;
     const int WTS_CLIENT_PROTOCOL_TYPE = 16;
@@ -11,33 +11,33 @@ class TerminalSession : IDisposable
     const int WTS_RDP_PROTOCOL = 2;
 
     Timer pollTimer;
-    TerminalSessionState lastKnownState = TerminalSessionState.Unknown;
+    WTSSessionState lastKnownState = WTSSessionState.Unknown;
 
-    public event Action<TerminalSessionState> StateUpdated;
+    public event Action<WTSSessionState> StateUpdated;
 
-    public TerminalSession()
+    public WTSSessionMonitor()
     {
         pollTimer = new Timer();
-        pollTimer.Interval = Setting.TerminalSession.PollMilliseconds;
+        pollTimer.Interval = Setting.WTSSessionMonitor.PollMilliseconds;
         pollTimer.Tick += OnPollTimerTick;
         pollTimer.Start();
     }
 
     public void UpdateState()
     {
-        TerminalSessionState state = GetFreshState();
-        Action<TerminalSessionState> handler = StateUpdated;
+        WTSSessionState state = GetFreshState();
+        Action<WTSSessionState> handler = StateUpdated;
         if (handler != null)
         {
             handler(state);
         }
     }
 
-    public TerminalSessionState GetFreshState()
+    public WTSSessionState GetFreshState()
     {
-        TerminalSessionState state = Program.IsForceRemote() ? TerminalSessionState.ActiveRemote : GetSystemState();
+        WTSSessionState state = Program.IsForceRemote() ? WTSSessionState.ActiveRemote : GetSystemState();
 
-        if (state != TerminalSessionState.Unknown)
+        if (state != WTSSessionState.Unknown)
         {
             lastKnownState = state;
         }
@@ -45,16 +45,16 @@ class TerminalSession : IDisposable
         return state;
     }
 
-    public bool StateHasActiveRemote(TerminalSessionState state)
+    public bool StateHasActiveRemote(WTSSessionState state)
     {
-        if (state == TerminalSessionState.ActiveRemote)
+        if (state == WTSSessionState.ActiveRemote)
         {
             return true;
         }
 
-        if (state == TerminalSessionState.Unknown)
+        if (state == WTSSessionState.Unknown)
         {
-            if (lastKnownState == TerminalSessionState.ActiveRemote)
+            if (lastKnownState == WTSSessionState.ActiveRemote)
             {
                 return true;
             }
@@ -68,32 +68,32 @@ class TerminalSession : IDisposable
         UpdateState();
     }
 
-    static TerminalSessionState GetSystemState()
+    static WTSSessionState GetSystemState()
     {
         uint sessionId;
         if (!ProcessIdToSessionId((uint)Process.GetCurrentProcess().Id, out sessionId))
         {
-            return TerminalSessionState.Unknown;
+            return WTSSessionState.Unknown;
         }
 
         short protocol;
         if (!TryQueryInt16(sessionId, WTS_CLIENT_PROTOCOL_TYPE, out protocol))
         {
-            return TerminalSessionState.Unknown;
+            return WTSSessionState.Unknown;
         }
 
         if (protocol != WTS_RDP_PROTOCOL)
         {
-            return TerminalSessionState.NotRemote;
+            return WTSSessionState.NotRemote;
         }
 
         int state;
         if (!TryQueryInt32(sessionId, WTS_CONNECTSTATE_CLASS, out state))
         {
-            return TerminalSessionState.Unknown;
+            return WTSSessionState.Unknown;
         }
 
-        return state == WTS_ACTIVE ? TerminalSessionState.ActiveRemote : TerminalSessionState.InactiveRemote;
+        return state == WTS_ACTIVE ? WTSSessionState.ActiveRemote : WTSSessionState.InactiveRemote;
     }
 
     static bool TryQueryInt16(uint sessionId, int infoClass, out short value)

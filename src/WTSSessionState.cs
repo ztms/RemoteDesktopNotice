@@ -1,4 +1,4 @@
-enum TerminalSessionState
+enum WTSSessionState
 {
     Unknown,
     NotRemote,
