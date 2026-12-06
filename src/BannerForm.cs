@@ -139,7 +139,7 @@ class BannerForm : Form
         }
     }
 
-    public void RefreshZOrder()
+    void RefreshZOrder()
     {
         if (!Visible)
         {
