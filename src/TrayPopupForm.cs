@@ -43,7 +43,7 @@ class TrayPopupForm : Form
         headline.Text = Setting.Tray_Headline;
         headline.TextAlign = ContentAlignment.MiddleCenter;
         headline.Anchor = AnchorStyles.None;
-        headline.Margin = new Padding(0, 0, 0, 6);
+        headline.Margin = new Padding(0, 0, 0, 8);
 
         status = new Label();
         status.AutoSize = true;
@@ -61,7 +61,7 @@ class TrayPopupForm : Form
         timestamp.Margin = new Padding(0, 0, 0, 12);
 
         darkTheme = new CheckBox();
-        darkTheme.Text = Setting.Tray_Theme_Dark;
+        darkTheme.Text = Setting.Tray_DarkTheme;
         darkTheme.AutoSize = true;
         darkTheme.Anchor = AnchorStyles.None;
         darkTheme.Margin = new Padding(0, 0, 0, 12);
