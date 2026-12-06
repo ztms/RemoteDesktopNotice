@@ -10,8 +10,11 @@ class WTSSessionMonitor : IDisposable
     const int WTS_ACTIVE = 0;
     const int WTS_RDP_PROTOCOL = 2;
 
+    static readonly uint currentProcessId = GetCurrentProcessId();
+
     Timer timer;
     WTSSessionState lastKnownState = WTSSessionState.Unknown;
+    WTSSessionState? lastNotifiedState;
 
     public event Action<WTSSessionState> StateRefreshed;
 
@@ -31,6 +34,9 @@ class WTSSessionMonitor : IDisposable
             lastKnownState = state;
         }
 
+        if (lastNotifiedState == state) return;
+
+        lastNotifiedState = state;
         Action<WTSSessionState> handler = StateRefreshed;
         if (handler != null) handler(state);
     }
@@ -57,10 +63,15 @@ class WTSSessionMonitor : IDisposable
         RefreshState();
     }
 
+    static uint GetCurrentProcessId()
+    {
+        using (Process process = Process.GetCurrentProcess()) return (uint)process.Id;
+    }
+
     static WTSSessionState GetSystemState()
     {
         uint sessionId;
-        if (!ProcessIdToSessionId((uint)Process.GetCurrentProcess().Id, out sessionId))
+        if (!ProcessIdToSessionId(currentProcessId, out sessionId))
         {
             return WTSSessionState.Unknown;
         }

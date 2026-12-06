@@ -23,9 +23,10 @@ class BannerForm : Form
     const uint SWP_NOMOVE = 0x0002;
     const uint SWP_NOACTIVATE = 0x0010;
 
-    static IntPtr HWND_TOPMOST = new IntPtr(-1);
-    static IntPtr HWND_NOTOPMOST = new IntPtr(-2);
-    static IntPtr HWND_BOTTOM = new IntPtr(1);
+    static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
+    static readonly IntPtr HWND_NOTOPMOST = new IntPtr(-2);
+    static readonly IntPtr HWND_BOTTOM = new IntPtr(1);
+    static readonly uint LastInputInfoSize = (uint)Marshal.SizeOf(typeof(LASTINPUTINFO));
 
     Timer timer;
     Image image;
@@ -63,7 +64,6 @@ class BannerForm : Form
         timer = new Timer();
         timer.Interval = Setting.UserInput_Polling_Milliseconds;
         timer.Tick += OnTimerTick;
-        timer.Start();
 
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
     }
@@ -93,10 +93,14 @@ class BannerForm : Form
             Show();
             RefreshZOrder();
         }
+
+        if (!timer.Enabled) timer.Start();
     }
 
     public void Disappear()
     {
+        if (timer.Enabled) timer.Stop();
+
         if (Visible) Hide();
 
         if (isTopMost) SetTopMost(false);
@@ -111,6 +115,8 @@ class BannerForm : Form
 
     public void SetTheme(BannerTheme theme)
     {
+        if (image != null && this.theme == theme) return;
+
         if (image != null) image.Dispose();
         box.Image = image = LoadImage(theme);
         box.Size = Size = image.Size;
@@ -205,7 +211,7 @@ class BannerForm : Form
         if (tray.IsPopupVisible) return true;
 
         var inputInfo = new LASTINPUTINFO();
-        inputInfo.cbSize = (uint)Marshal.SizeOf(typeof(LASTINPUTINFO));
+        inputInfo.cbSize = LastInputInfoSize;
 
         if (!GetLastInputInfo(ref inputInfo)) return false;
 
@@ -253,6 +259,19 @@ class BannerForm : Form
     }
 
     void OnDisplaySettingsChanged(object sender, EventArgs e)
+    {
+        if (IsDisposed || !IsHandleCreated) return;
+
+        if (InvokeRequired)
+        {
+            BeginInvoke(new Action(RepositionIfVisible));
+            return;
+        }
+
+        RepositionIfVisible();
+    }
+
+    void RepositionIfVisible()
     {
         if (Visible) Position();
     }
