@@ -32,11 +32,6 @@ class TrayIcon : IDisposable
         UpdateStatus(WTSSessionState.Unknown);
     }
 
-    public bool IsPopupVisible
-    {
-        get { return popup.Visible; }
-    }
-
     public void UpdateStatus(WTSSessionState state)
     {
         string statusText;
