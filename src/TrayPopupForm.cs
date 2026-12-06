@@ -7,9 +7,16 @@ class TrayPopupForm : Form
 {
     const string BuildTimestampResourceName = "BuildTimestamp";
 
+    Label headline;
     Label status;
+    Label timestamp;
     RadioButton dark;
     RadioButton light;
+    Button exitButton;
+    BannerTheme currentTheme = BannerTheme.Dark;
+    Color borderColor = Color.FromArgb(190, 190, 190);
+    Color statusDarkColor = Setting.WTSSession_Unknown_DarkColor;
+    Color statusLightColor = Setting.WTSSession_Unknown_LightColor;
     Font baseFont;
     Font statusFont;
     Font timestampFont;
@@ -34,10 +41,9 @@ class TrayPopupForm : Form
         statusFont = new Font(baseFont.FontFamily, baseFont.Size + 5f, FontStyle.Bold);
         timestampFont = new Font("Consolas", Math.Max(7.5f, baseFont.Size - 1.5f), FontStyle.Regular);
 
-        var headline = new Label();
+        headline = new Label();
         headline.AutoSize = true;
         headline.Text = Setting.Tray_Headline;
-        headline.ForeColor = SystemColors.GrayText;
         headline.TextAlign = ContentAlignment.MiddleCenter;
         headline.Anchor = AnchorStyles.None;
         headline.Margin = new Padding(0, 0, 0, 6);
@@ -49,11 +55,10 @@ class TrayPopupForm : Form
         status.Anchor = AnchorStyles.None;
         status.Margin = new Padding(0, 0, 0, 10);
 
-        var timestamp = new Label();
+        timestamp = new Label();
         timestamp.AutoSize = true;
         timestamp.Font = timestampFont;
         timestamp.Text = string.Format(Setting.Tray_BuildTimestamp_Format, LoadBuildTimestamp());
-        timestamp.ForeColor = SystemColors.GrayText;
         timestamp.TextAlign = ContentAlignment.MiddleCenter;
         timestamp.Anchor = AnchorStyles.None;
         timestamp.Margin = new Padding(0, 0, 0, 12);
@@ -67,6 +72,7 @@ class TrayPopupForm : Form
         {
             if (dark.Checked)
             {
+                ApplyTheme(BannerTheme.Dark);
                 Action<BannerTheme> handler = ThemeChanged;
                 if (handler != null) handler(BannerTheme.Dark);
             }
@@ -80,6 +86,7 @@ class TrayPopupForm : Form
         {
             if (light.Checked)
             {
+                ApplyTheme(BannerTheme.Light);
                 Action<BannerTheme> handler = ThemeChanged;
                 if (handler != null) handler(BannerTheme.Light);
             }
@@ -94,8 +101,9 @@ class TrayPopupForm : Form
         themePanel.Controls.Add(dark);
         themePanel.Controls.Add(light);
 
-        var exitButton = new Button();
+        exitButton = new Button();
         exitButton.Text = Setting.Tray_ExitButton;
+        exitButton.FlatStyle = FlatStyle.Flat;
         exitButton.AutoSize = true;
         exitButton.Padding = new Padding(10, 2, 10, 2);
         exitButton.MinimumSize = new Size(100, 28);
@@ -127,6 +135,8 @@ class TrayPopupForm : Form
         {
             if (e.KeyCode == Keys.Escape) Hide();
         };
+
+        ApplyTheme(BannerTheme.Dark);
     }
 
     public string StatusText
@@ -138,12 +148,52 @@ class TrayPopupForm : Form
     {
         dark.Checked = theme == BannerTheme.Dark;
         light.Checked = theme == BannerTheme.Light;
+        ApplyTheme(theme);
     }
 
-    public void SetStatus(string text, Color color)
+    void ApplyTheme(BannerTheme theme)
+    {
+        currentTheme = theme;
+        if (theme == BannerTheme.Dark)
+        {
+            BackColor = Color.FromArgb(38, 38, 38);
+            borderColor = Color.FromArgb(72, 72, 72);
+            headline.ForeColor = Color.FromArgb(170, 170, 170);
+            status.ForeColor = statusDarkColor;
+            timestamp.ForeColor = Color.FromArgb(170, 170, 170);
+            dark.ForeColor = Color.FromArgb(240, 240, 240);
+            light.ForeColor = Color.FromArgb(240, 240, 240);
+            exitButton.BackColor = Color.FromArgb(52, 52, 52);
+            exitButton.ForeColor = Color.FromArgb(240, 240, 240);
+            exitButton.FlatAppearance.BorderColor = Color.FromArgb(85, 85, 85);
+            exitButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(68, 68, 68);
+            exitButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(42, 42, 42);
+        }
+        else
+        {
+            BackColor = SystemColors.Window;
+            borderColor = Color.FromArgb(190, 190, 190);
+            headline.ForeColor = SystemColors.GrayText;
+            status.ForeColor = statusLightColor;
+            timestamp.ForeColor = SystemColors.GrayText;
+            dark.ForeColor = SystemColors.ControlText;
+            light.ForeColor = SystemColors.ControlText;
+            exitButton.BackColor = Color.FromArgb(240, 240, 240);
+            exitButton.ForeColor = SystemColors.ControlText;
+            exitButton.FlatAppearance.BorderColor = Color.FromArgb(190, 190, 190);
+            exitButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(225, 225, 225);
+            exitButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(210, 210, 210);
+        }
+
+        Invalidate();
+    }
+
+    public void SetStatus(string text, Color darkColor, Color lightColor)
     {
         status.Text = text;
-        status.ForeColor = color;
+        statusDarkColor = darkColor;
+        statusLightColor = lightColor;
+        status.ForeColor = currentTheme == BannerTheme.Dark ? statusDarkColor : statusLightColor;
     }
 
     public void ShowAtCursor()
@@ -171,7 +221,7 @@ class TrayPopupForm : Form
     protected override void OnPaint(PaintEventArgs e)
     {
         base.OnPaint(e);
-        ControlPaint.DrawBorder(e.Graphics, ClientRectangle, Color.FromArgb(190, 190, 190), ButtonBorderStyle.Solid);
+        ControlPaint.DrawBorder(e.Graphics, ClientRectangle, borderColor, ButtonBorderStyle.Solid);
     }
 
     protected override void Dispose(bool disposing)

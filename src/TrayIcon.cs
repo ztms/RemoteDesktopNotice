@@ -62,27 +62,31 @@ class TrayIcon : IDisposable
     public void UpdateStatus(WTSSessionState state)
     {
         string statusText;
-        Color statusColor;
+        Color statusDarkColor;
+        Color statusLightColor;
         switch (state)
         {
             case WTSSessionState.NotRemote:
             case WTSSessionState.InactiveRemote:
                 statusText = Setting.WTSSession_NotRemote_Text;
-                statusColor = Setting.WTSSession_NotRemote_Color;
+                statusDarkColor = Setting.WTSSession_NotRemote_DarkColor;
+                statusLightColor = Setting.WTSSession_NotRemote_LightColor;
                 break;
             case WTSSessionState.ActiveRemote:
                 statusText = Setting.WTSSession_ActiveRemote_Text;
-                statusColor = Setting.WTSSession_ActiveRemote_Color;
+                statusDarkColor = Setting.WTSSession_ActiveRemote_DarkColor;
+                statusLightColor = Setting.WTSSession_ActiveRemote_LightColor;
                 break;
             default:
                 statusText = Setting.WTSSession_Unknown_Text;
-                statusColor = Setting.WTSSession_Unknown_Color;
+                statusDarkColor = Setting.WTSSession_Unknown_DarkColor;
+                statusLightColor = Setting.WTSSession_Unknown_LightColor;
                 break;
         }
 
         if (popup.StatusText != statusText)
         {
-            popup.SetStatus(statusText, statusColor);
+            popup.SetStatus(statusText, statusDarkColor, statusLightColor);
             icon.Text = Setting.Tray_Headline + "：" + statusText;
         }
     }
