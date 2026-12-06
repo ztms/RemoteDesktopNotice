@@ -14,6 +14,7 @@ class TrayIcon : IDisposable
 
     public TrayIcon()
     {
+        // タスクトレイアイコン(NotifyIcon)の残骸が残る問題を回避するためにtry-catchでラップするらしい。残骸の挙動は未確認。
         try
         {
             appIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
