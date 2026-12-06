@@ -86,6 +86,7 @@ class BannerForm : Form
         if (!Visible)
         {
             Show();
+            RefreshZOrder();
         }
     }
 
@@ -104,7 +105,7 @@ class BannerForm : Form
         isAtBottom = false;
     }
 
-    public void ApplyZOrder(bool topMost)
+    void ApplyZOrder(bool topMost)
     {
         if (!Visible)
         {
@@ -138,7 +139,7 @@ class BannerForm : Form
         }
     }
 
-    public void UpdateZOrder(bool trayPopupVisible)
+    public void RefreshZOrder()
     {
         if (!Visible)
         {
@@ -146,7 +147,7 @@ class BannerForm : Form
             return;
         }
 
-        if (trayPopupVisible)
+        if (tray.IsPopupVisible)
         {
             return;
         }
@@ -205,7 +206,7 @@ class BannerForm : Form
 
     void OnZOrderTimerTick(object sender, EventArgs e)
     {
-        UpdateZOrder(tray.IsPopupVisible);
+        RefreshZOrder();
     }
 
     bool ShouldBeTopMost()

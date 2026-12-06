@@ -71,12 +71,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
 
         if (state == WTSSessionState.ActiveRemote)
         {
-            bool wasVisible = banner.Visible;
             banner.Appear();
-            if (!wasVisible)
-            {
-                banner.UpdateZOrder(tray.IsPopupVisible);
-            }
         }
         else
         {
