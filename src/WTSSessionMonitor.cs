@@ -10,17 +10,17 @@ class WTSSessionMonitor : IDisposable
     const int WTS_ACTIVE = 0;
     const int WTS_RDP_PROTOCOL = 2;
 
-    Timer pollTimer;
+    Timer timer;
     WTSSessionState lastKnownState = WTSSessionState.Unknown;
 
     public event Action<WTSSessionState> StateUpdated;
 
     public WTSSessionMonitor()
     {
-        pollTimer = new Timer();
-        pollTimer.Interval = Setting.WTSSessionMonitor.PollMilliseconds;
-        pollTimer.Tick += OnPollTimerTick;
-        pollTimer.Start();
+        timer = new Timer();
+        timer.Interval = Setting.WTSSessionMonitor.PollingMilliseconds;
+        timer.Tick += OnTimerTick;
+        timer.Start();
     }
 
     public void UpdateState()
@@ -63,7 +63,7 @@ class WTSSessionMonitor : IDisposable
         return false;
     }
 
-    void OnPollTimerTick(object sender, EventArgs e)
+    void OnTimerTick(object sender, EventArgs e)
     {
         UpdateState();
     }
@@ -156,8 +156,8 @@ class WTSSessionMonitor : IDisposable
 
     public void Dispose()
     {
-        pollTimer.Stop();
-        pollTimer.Dispose();
+        timer.Stop();
+        timer.Dispose();
     }
 
     [DllImport("kernel32.dll", SetLastError = true)]

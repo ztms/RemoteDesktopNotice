@@ -9,7 +9,7 @@ class Setting
     }
     public class WTSSessionMonitor
     {
-        public const int PollMilliseconds = 2000;
+        public const int PollingMilliseconds = 2000;
     }
     public class Banner
     {
