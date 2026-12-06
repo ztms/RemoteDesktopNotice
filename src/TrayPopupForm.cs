@@ -7,11 +7,11 @@ class TrayPopupForm : Form
 {
     const string BuildTimestampResourceName = "BuildTimestamp";
 
-    Label statusValue;
-    RadioButton darkThemeRadio;
-    RadioButton lightThemeRadio;
+    Label status;
+    RadioButton dark;
+    RadioButton light;
     Font baseFont;
-    Font statusValueFont;
+    Font statusFont;
     Font timestampFont;
 
     public event Action<BannerTheme> ThemeChanged;
@@ -31,54 +31,54 @@ class TrayPopupForm : Form
 
         baseFont = new Font("Yu Gothic UI", Font.Size, FontStyle.Regular);
         Font = baseFont;
-        statusValueFont = new Font(baseFont.FontFamily, baseFont.Size + 5f, FontStyle.Bold);
+        statusFont = new Font(baseFont.FontFamily, baseFont.Size + 5f, FontStyle.Bold);
         timestampFont = new Font("Consolas", Math.Max(7.5f, baseFont.Size - 1.5f), FontStyle.Regular);
 
-        var statusTitle = new Label();
-        statusTitle.AutoSize = true;
-        statusTitle.Text = Setting.Tray_Headline;
-        statusTitle.ForeColor = SystemColors.GrayText;
-        statusTitle.TextAlign = ContentAlignment.MiddleCenter;
-        statusTitle.Anchor = AnchorStyles.None;
-        statusTitle.Margin = new Padding(0, 0, 0, 2);
+        var headline = new Label();
+        headline.AutoSize = true;
+        headline.Text = Setting.Tray_Headline;
+        headline.ForeColor = SystemColors.GrayText;
+        headline.TextAlign = ContentAlignment.MiddleCenter;
+        headline.Anchor = AnchorStyles.None;
+        headline.Margin = new Padding(0, 0, 0, 6);
 
-        statusValue = new Label();
-        statusValue.AutoSize = true;
-        statusValue.Font = statusValueFont;
-        statusValue.TextAlign = ContentAlignment.MiddleCenter;
-        statusValue.Anchor = AnchorStyles.None;
-        statusValue.Margin = new Padding(0, 0, 0, 10);
+        status = new Label();
+        status.AutoSize = true;
+        status.Font = statusFont;
+        status.TextAlign = ContentAlignment.MiddleCenter;
+        status.Anchor = AnchorStyles.None;
+        status.Margin = new Padding(0, 0, 0, 10);
 
-        var timestampLabel = new Label();
-        timestampLabel.AutoSize = true;
-        timestampLabel.Font = timestampFont;
-        timestampLabel.Text = string.Format(Setting.Tray_BuildTimestamp_Format, LoadBuildTimestamp());
-        timestampLabel.ForeColor = SystemColors.GrayText;
-        timestampLabel.TextAlign = ContentAlignment.MiddleCenter;
-        timestampLabel.Anchor = AnchorStyles.None;
-        timestampLabel.Margin = new Padding(0, 0, 0, 12);
+        var timestamp = new Label();
+        timestamp.AutoSize = true;
+        timestamp.Font = timestampFont;
+        timestamp.Text = string.Format(Setting.Tray_BuildTimestamp_Format, LoadBuildTimestamp());
+        timestamp.ForeColor = SystemColors.GrayText;
+        timestamp.TextAlign = ContentAlignment.MiddleCenter;
+        timestamp.Anchor = AnchorStyles.None;
+        timestamp.Margin = new Padding(0, 0, 0, 12);
 
-        darkThemeRadio = new RadioButton();
-        darkThemeRadio.Text = Setting.Tray_Theme_Dark;
-        darkThemeRadio.AutoSize = true;
-        darkThemeRadio.Checked = true;
-        darkThemeRadio.Margin = new Padding(0, 0, 12, 0);
-        darkThemeRadio.CheckedChanged += delegate
+        dark = new RadioButton();
+        dark.Text = Setting.Tray_Theme_Dark;
+        dark.AutoSize = true;
+        dark.Checked = true;
+        dark.Margin = new Padding(0, 0, 12, 0);
+        dark.CheckedChanged += delegate
         {
-            if (darkThemeRadio.Checked)
+            if (dark.Checked)
             {
                 Action<BannerTheme> handler = ThemeChanged;
                 if (handler != null) handler(BannerTheme.Dark);
             }
         };
 
-        lightThemeRadio = new RadioButton();
-        lightThemeRadio.Text = Setting.Tray_Theme_Light;
-        lightThemeRadio.AutoSize = true;
-        lightThemeRadio.Margin = new Padding(0);
-        lightThemeRadio.CheckedChanged += delegate
+        light = new RadioButton();
+        light.Text = Setting.Tray_Theme_Light;
+        light.AutoSize = true;
+        light.Margin = new Padding(0);
+        light.CheckedChanged += delegate
         {
-            if (lightThemeRadio.Checked)
+            if (light.Checked)
             {
                 Action<BannerTheme> handler = ThemeChanged;
                 if (handler != null) handler(BannerTheme.Light);
@@ -91,8 +91,8 @@ class TrayPopupForm : Form
         themePanel.WrapContents = false;
         themePanel.Anchor = AnchorStyles.None;
         themePanel.Margin = new Padding(3, 0, 0, 12);
-        themePanel.Controls.Add(darkThemeRadio);
-        themePanel.Controls.Add(lightThemeRadio);
+        themePanel.Controls.Add(dark);
+        themePanel.Controls.Add(light);
 
         var exitButton = new Button();
         exitButton.Text = Setting.Tray_ExitButton;
@@ -115,10 +115,10 @@ class TrayPopupForm : Form
         layout.AutoSizeMode = AutoSizeMode.GrowAndShrink;
         layout.ColumnCount = 1;
         layout.RowCount = 5;
-        layout.Controls.Add(statusTitle, 0, 0);
-        layout.Controls.Add(statusValue, 0, 1);
+        layout.Controls.Add(headline, 0, 0);
+        layout.Controls.Add(status, 0, 1);
         layout.Controls.Add(themePanel, 0, 2);
-        layout.Controls.Add(timestampLabel, 0, 3);
+        layout.Controls.Add(timestamp, 0, 3);
         layout.Controls.Add(exitButton, 0, 4);
         Controls.Add(layout);
 
@@ -131,19 +131,19 @@ class TrayPopupForm : Form
 
     public string StatusText
     {
-        get { return statusValue.Text; }
+        get { return status.Text; }
     }
 
     public void SetTheme(BannerTheme theme)
     {
-        darkThemeRadio.Checked = theme == BannerTheme.Dark;
-        lightThemeRadio.Checked = theme == BannerTheme.Light;
+        dark.Checked = theme == BannerTheme.Dark;
+        light.Checked = theme == BannerTheme.Light;
     }
 
     public void SetStatus(string text, Color color)
     {
-        statusValue.Text = text;
-        statusValue.ForeColor = color;
+        status.Text = text;
+        status.ForeColor = color;
     }
 
     public void ShowAtCursor()
@@ -179,7 +179,7 @@ class TrayPopupForm : Form
         if (disposing)
         {
             baseFont.Dispose();
-            statusValueFont.Dispose();
+            statusFont.Dispose();
             timestampFont.Dispose();
         }
         base.Dispose(disposing);
