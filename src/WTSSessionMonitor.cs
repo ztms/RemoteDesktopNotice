@@ -100,15 +100,15 @@ class WTSSessionMonitor : IDisposable
     {
         value = 0;
         IntPtr buffer;
-        int bytesReturned;
-        if (!WTSQuerySessionInformation(IntPtr.Zero, sessionId, infoClass, out buffer, out bytesReturned))
+        int bytes;
+        if (!WTSQuerySessionInformation(IntPtr.Zero, sessionId, infoClass, out buffer, out bytes))
         {
             return false;
         }
 
         try
         {
-            if (buffer == IntPtr.Zero || bytesReturned < 2) return false;
+            if (buffer == IntPtr.Zero || bytes < 2) return false;
 
             value = Marshal.ReadInt16(buffer);
             return true;
@@ -123,15 +123,15 @@ class WTSSessionMonitor : IDisposable
     {
         value = 0;
         IntPtr buffer;
-        int bytesReturned;
-        if (!WTSQuerySessionInformation(IntPtr.Zero, sessionId, infoClass, out buffer, out bytesReturned))
+        int bytes;
+        if (!WTSQuerySessionInformation(IntPtr.Zero, sessionId, infoClass, out buffer, out bytes))
         {
             return false;
         }
 
         try
         {
-            if (buffer == IntPtr.Zero || bytesReturned < 4) return false;
+            if (buffer == IntPtr.Zero || bytes < 4) return false;
 
             value = Marshal.ReadInt32(buffer);
             return true;

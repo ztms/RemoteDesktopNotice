@@ -179,12 +179,12 @@ class BannerForm : Form
 
     bool IsIdleEnough()
     {
-        var inputInfo = new LASTINPUTINFO();
-        inputInfo.cbSize = LastInputInfoSize;
+        var info = new LASTINPUTINFO();
+        info.cbSize = LastInputInfoSize;
 
-        if (!GetLastInputInfo(ref inputInfo)) return false;
+        if (!GetLastInputInfo(ref info)) return false;
 
-        var time = unchecked((uint)Environment.TickCount - inputInfo.dwTime);
+        var time = unchecked((uint)Environment.TickCount - info.dwTime);
         return time >= Setting.Banner_Show_Idle_Milliseconds;
     }
 

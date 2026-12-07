@@ -205,15 +205,14 @@ class TrayPopupForm : Form
 
     static string LoadBuildTimestamp()
     {
-        var timestampStream = typeof(TrayPopupForm).Assembly.GetManifestResourceStream(BuildTimestampResourceName);
-
-        if (timestampStream == null)
+        var stream = typeof(TrayPopupForm).Assembly.GetManifestResourceStream(BuildTimestampResourceName);
+        if (stream == null)
         {
             throw new InvalidDataException("ビルド日時リソースが見つかりません: " + BuildTimestampResourceName);
         }
 
-        using (timestampStream)
-        using (var reader = new StreamReader(timestampStream))
+        using (stream)
+        using (var reader = new StreamReader(stream))
         {
             var timestamp = reader.ReadToEnd();
             if (string.IsNullOrWhiteSpace(timestamp))
