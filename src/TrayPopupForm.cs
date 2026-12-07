@@ -65,14 +65,10 @@ class TrayPopupForm : Form
         darkTheme.AutoSize = true;
         darkTheme.Anchor = AnchorStyles.None;
         darkTheme.Margin = new Padding(0, 0, 0, 12);
-        darkTheme.CheckedChanged += delegate
-        {
-            BannerTheme theme = darkTheme.Checked ? BannerTheme.Dark : BannerTheme.Light;
-            ApplyTheme(theme);
-        };
         darkTheme.Click += delegate
         {
             BannerTheme theme = darkTheme.Checked ? BannerTheme.Dark : BannerTheme.Light;
+            ApplyTheme(theme);
             Action<BannerTheme> handler = ThemeChanged;
             if (handler != null) handler(theme);
         };
