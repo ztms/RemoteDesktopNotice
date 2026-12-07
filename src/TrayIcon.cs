@@ -9,10 +9,10 @@ class TrayIcon : IDisposable
     TrayPopupForm popup;
 
     public event Action PopupOpening;
-    public event Action<BannerTheme> ThemeChanged;
+    public event Action<Theme> ThemeChanged;
     public event Action ExitClicked;
 
-    public TrayIcon(BannerTheme theme)
+    public TrayIcon(Theme theme)
     {
         // タスクトレイアイコン(NotifyIcon)の残骸が残る問題を回避するためにtry-catchでラップするらしい。残骸の挙動は未確認。
         try
@@ -38,9 +38,9 @@ class TrayIcon : IDisposable
         }
     }
 
-    void OnPopupThemeChanged(BannerTheme theme)
+    void OnPopupThemeChanged(Theme theme)
     {
-        Action<BannerTheme> handler = ThemeChanged;
+        Action<Theme> handler = ThemeChanged;
         if (handler != null) handler(theme);
     }
 
@@ -55,7 +55,7 @@ class TrayIcon : IDisposable
         get { return popup.Visible; }
     }
 
-    public void SetTheme(BannerTheme theme)
+    public void SetTheme(Theme theme)
     {
         popup.SetTheme(theme);
     }

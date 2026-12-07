@@ -19,7 +19,7 @@ class TrayPopupForm : Form
     Font statusFont;
     Font timestampFont;
 
-    public event Action<BannerTheme> ThemeChanged;
+    public event Action<Theme> ThemeChanged;
     public event Action ExitClicked;
 
     public TrayPopupForm()
@@ -67,9 +67,9 @@ class TrayPopupForm : Form
         darkTheme.Margin = new Padding(0, 0, 0, 12);
         darkTheme.Click += delegate
         {
-            BannerTheme theme = darkTheme.Checked ? BannerTheme.Dark : BannerTheme.Light;
+            Theme theme = darkTheme.Checked ? Theme.Dark : Theme.Light;
             ApplyTheme(theme);
-            Action<BannerTheme> handler = ThemeChanged;
+            Action<Theme> handler = ThemeChanged;
             if (handler != null) handler(theme);
         };
 
@@ -114,15 +114,15 @@ class TrayPopupForm : Form
         get { return status.Text; }
     }
 
-    public void SetTheme(BannerTheme theme)
+    public void SetTheme(Theme theme)
     {
-        darkTheme.Checked = theme == BannerTheme.Dark;
+        darkTheme.Checked = theme == Theme.Dark;
         ApplyTheme(theme);
     }
 
-    void ApplyTheme(BannerTheme theme)
+    void ApplyTheme(Theme theme)
     {
-        if (theme == BannerTheme.Dark)
+        if (theme == Theme.Dark)
         {
             BackColor = Color.FromArgb(38, 38, 38);
             borderColor = Color.FromArgb(72, 72, 72);

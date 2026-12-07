@@ -16,7 +16,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
         // タスクトレイアイコン(NotifyIcon)の残骸が残る問題を回避するためにtry-catchでラップするらしい。残骸の挙動は未確認。
         try
         {
-            BannerTheme theme = GetDefaultTheme();
+            Theme theme = GetDefaultTheme();
 
             tray = new TrayIcon(theme);
             tray.PopupOpening += OnTrayPopupOpening;
@@ -40,7 +40,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
         }
     }
 
-    static BannerTheme GetDefaultTheme()
+    static Theme GetDefaultTheme()
     {
         try
         {
@@ -51,7 +51,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
                     object value = key.GetValue("SystemUsesLightTheme");
                     if (value is int && (int)value != 0)
                     {
-                        return BannerTheme.Light;
+                        return Theme.Light;
                     }
                 }
             }
@@ -60,7 +60,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
         {
         }
 
-        return BannerTheme.Dark;
+        return Theme.Dark;
     }
 
     void OnTrayPopupOpening()
@@ -68,7 +68,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
         banner.ForceTopMost();
     }
 
-    void OnTrayThemeChanged(BannerTheme theme)
+    void OnTrayThemeChanged(Theme theme)
     {
         banner.SetTheme(theme);
     }

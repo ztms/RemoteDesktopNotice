@@ -40,7 +40,7 @@ class BannerForm : Form
     public event Action<CancelEventArgs> ShutdownOrRestartRequested;
     public event Action WTSSessionChanged;
 
-    public BannerForm(TrayIcon tray, BannerTheme theme)
+    public BannerForm(TrayIcon tray, Theme theme)
     {
         this.tray = tray;
         bootTickCount = unchecked((uint)Environment.TickCount);
@@ -104,7 +104,7 @@ class BannerForm : Form
         isBottom = false;
     }
 
-    public void SetTheme(BannerTheme theme)
+    public void SetTheme(Theme theme)
     {
         if (image != null) image.Dispose();
         box.Image = image = LoadImage(theme);
@@ -294,9 +294,9 @@ class BannerForm : Form
         }
     }
 
-    static Image LoadImage(BannerTheme theme)
+    static Image LoadImage(Theme theme)
     {
-        string resource = theme == BannerTheme.Light ? BannerLightResource : BannerDarkResource;
+        string resource = theme == Theme.Light ? BannerLightResource : BannerDarkResource;
         Stream stream = typeof(BannerForm).Assembly.GetManifestResourceStream(resource);
 
         if (stream == null)

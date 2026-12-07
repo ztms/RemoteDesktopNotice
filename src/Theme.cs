@@ -1,4 +1,4 @@
-enum BannerTheme
+enum Theme
 {
     Dark,
     Light
