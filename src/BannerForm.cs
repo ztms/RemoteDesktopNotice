@@ -110,7 +110,7 @@ class BannerForm : Form
 
     void RefreshVisibility()
     {
-        if (!IsJustBooted() && !IsIdleEnough() && !tray.IsPopupVisible)
+        if (!tray.IsPopupVisible && !IsJustBooted() && !IsIdleEnough())
         {
             if (Visible) Hide();
             if (isTopMost) SetTopMost(false);
