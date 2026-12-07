@@ -18,8 +18,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
         {
             BannerTheme theme = GetDefaultTheme();
 
-            tray = new TrayIcon();
-            tray.SetTheme(theme);
+            tray = new TrayIcon(theme);
             tray.PopupOpening += OnTrayPopupOpening;
             tray.ThemeChanged += OnTrayThemeChanged;
             tray.ExitClicked += OnTrayExitClicked;

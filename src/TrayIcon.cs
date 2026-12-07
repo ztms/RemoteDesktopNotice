@@ -12,23 +12,16 @@ class TrayIcon : IDisposable
     public event Action<BannerTheme> ThemeChanged;
     public event Action ExitClicked;
 
-    public TrayIcon()
+    public TrayIcon(BannerTheme theme)
     {
         // タスクトレイアイコン(NotifyIcon)の残骸が残る問題を回避するためにtry-catchでラップするらしい。残骸の挙動は未確認。
         try
         {
             appIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
+
             popup = new TrayPopupForm();
-            popup.ThemeChanged += delegate(BannerTheme theme)
-            {
-                Action<BannerTheme> handler = ThemeChanged;
-                if (handler != null) handler(theme);
-            };
-            popup.ExitClicked += delegate
-            {
-                Action handler = ExitClicked;
-                if (handler != null) handler();
-            };
+            popup.ThemeChanged += OnPopupThemeChanged;
+            popup.ExitClicked += OnPopupExitClicked;
 
             icon = new NotifyIcon();
             icon.Icon = appIcon;
@@ -36,12 +29,25 @@ class TrayIcon : IDisposable
             icon.Visible = true;
 
             UpdateStatus(WTSSessionState.Unknown);
+            SetTheme(theme);
         }
         catch
         {
             Dispose();
             throw;
         }
+    }
+
+    void OnPopupThemeChanged(BannerTheme theme)
+    {
+        Action<BannerTheme> handler = ThemeChanged;
+        if (handler != null) handler(theme);
+    }
+
+    void OnPopupExitClicked()
+    {
+        Action handler = ExitClicked;
+        if (handler != null) handler();
     }
 
     public bool IsPopupVisible
