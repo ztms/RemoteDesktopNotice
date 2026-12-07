@@ -77,8 +77,8 @@ class TrayPopupForm : Form
         exitButton.Text = Setting.Tray_ExitButton;
         exitButton.FlatStyle = FlatStyle.Flat;
         exitButton.AutoSize = true;
-        exitButton.Padding = new Padding(10, 2, 10, 2);
-        exitButton.MinimumSize = new Size(100, 28);
+        exitButton.Padding = new Padding(9, 1, 9, 1);
+        exitButton.MinimumSize = new Size(80, 26);
         exitButton.Anchor = AnchorStyles.None;
         exitButton.Margin = new Padding(0);
         exitButton.Click += delegate
