@@ -166,15 +166,20 @@ class TrayPopupForm : Form
     {
         PerformLayout();
         Point cursor = Cursor.Position;
-        Rectangle workingArea = Screen.FromPoint(cursor).WorkingArea;
+        Rectangle area = Screen.FromPoint(cursor).WorkingArea;
 
-        int x = cursor.X;
-        int y = cursor.Y - Height;
+        int spaceRight = area.Right - cursor.X;
+        int spaceLeft = cursor.X - area.Left;
+        int x = spaceRight >= spaceLeft ? cursor.X : cursor.X - Width;
 
-        if (x + Width > workingArea.Right) x = workingArea.Right - Width;
-        if (x < workingArea.Left) x = workingArea.Left;
-        if (y < workingArea.Top) y = workingArea.Top;
-        if (y + Height > workingArea.Bottom) y = workingArea.Bottom - Height;
+        int spaceBottom = area.Bottom - cursor.Y;
+        int spaceTop = cursor.Y - area.Top;
+        int y = spaceBottom >= spaceTop ? cursor.Y : cursor.Y - Height;
+
+        if (x + Width > area.Right) x = area.Right - Width;
+        if (x < area.Left) x = area.Left;
+        if (y < area.Top) y = area.Top;
+        if (y + Height > area.Bottom) y = area.Bottom - Height;
 
         Location = new Point(x, y);
         Show();
