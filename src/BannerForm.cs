@@ -110,7 +110,7 @@ class BannerForm : Form
 
     void RefreshVisibility()
     {
-        if (!IsJustBooted() && !HasBeenIdleEnough() && !tray.IsPopupVisible)
+        if (!IsJustBooted() && !IsIdleEnough() && !tray.IsPopupVisible)
         {
             if (Visible) Hide();
             if (isTopMost) SetTopMost(false);
@@ -177,7 +177,7 @@ class BannerForm : Form
         RefreshVisibility();
     }
 
-    bool HasBeenIdleEnough()
+    bool IsIdleEnough()
     {
         var inputInfo = new LASTINPUTINFO();
         inputInfo.cbSize = LastInputInfoSize;
