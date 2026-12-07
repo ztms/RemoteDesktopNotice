@@ -104,7 +104,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
 
         if (state == WTSSessionState.Unknown)
         {
-            banner.Disappear();
+            banner.Sleep();
             return;
         }
 
@@ -112,11 +112,11 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
 
         if (state == WTSSessionState.ActiveRemote)
         {
-            banner.Appear();
+            banner.Wake();
         }
         else
         {
-            banner.Disappear();
+            banner.Sleep();
         }
     }
 

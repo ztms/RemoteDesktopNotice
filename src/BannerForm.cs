@@ -81,14 +81,14 @@ class BannerForm : Form
         get { return true; }
     }
 
-    public void Appear()
+    public void Wake()
     {
         Position();
         RefreshVisibility();
         if (!timer.Enabled) timer.Start();
     }
 
-    public void Disappear()
+    public void Sleep()
     {
         if (timer.Enabled) timer.Stop();
         if (Visible) Hide();
