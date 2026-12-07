@@ -25,8 +25,8 @@ class Setting
     public const int WTSSession_Polling_Milliseconds = 10000;
     public const int UserInput_Polling_Milliseconds = 200;
 
-    public const uint Banner_TopMost_Boot_Milliseconds = 2000;
-    public const uint Banner_TopMost_Idle_Milliseconds = 30000;
+    public const uint Banner_Show_Boot_Milliseconds = 3000;
+    public const uint Banner_Show_Idle_Milliseconds = 30000;
 
     public const BannerPosition Banner_Position = BannerPosition.BottomCenter;
     public const int Banner_Margin_Pixels = 8;

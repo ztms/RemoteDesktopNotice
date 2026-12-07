@@ -25,7 +25,6 @@ class BannerForm : Form
 
     static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
     static readonly IntPtr HWND_NOTOPMOST = new IntPtr(-2);
-    static readonly IntPtr HWND_BOTTOM = new IntPtr(1);
     static readonly uint LastInputInfoSize = (uint)Marshal.SizeOf(typeof(LASTINPUTINFO));
 
     Timer timer;
@@ -35,7 +34,6 @@ class BannerForm : Form
     uint bootTickCount;
     bool notificationRegistered;
     bool isTopMost;
-    bool isBottom;
 
     public event Action<CancelEventArgs> ShutdownOrRestartRequested;
     public event Action WTSSessionChanged;
@@ -86,13 +84,7 @@ class BannerForm : Form
     public void Appear()
     {
         Position();
-
-        if (!Visible)
-        {
-            Show();
-            RefreshZOrder();
-        }
-
+        RefreshVisibility();
         if (!timer.Enabled) timer.Start();
     }
 
@@ -101,7 +93,6 @@ class BannerForm : Form
         if (timer.Enabled) timer.Stop();
         if (Visible) Hide();
         if (isTopMost) SetTopMost(false);
-        isBottom = false;
     }
 
     public void SetTheme(Theme theme)
@@ -114,31 +105,25 @@ class BannerForm : Form
 
     public void ForceTopMost()
     {
-        if (Visible)
-        {
-            SetTopMost(true);
-            isBottom = false;
-        }
+        if (Visible) SetTopMost(true);
     }
 
-    void RefreshZOrder()
+    void RefreshVisibility()
     {
-        if (!Visible)
+        if (!IsJustBooted() && !HasBeenIdleEnough() && !tray.IsPopupVisible)
         {
+            if (Visible) Hide();
             if (isTopMost) SetTopMost(false);
-            isBottom = false;
             return;
         }
 
-        if (ShouldBeTopMost())
+        if (!Visible)
         {
-            if (!isTopMost) SetTopMost(true);
-            isBottom = false;
+            Position();
+            Show();
         }
-        else if (isTopMost || !isBottom)
-        {
-            SetBottom();
-        }
+
+        if (!isTopMost) SetTopMost(true);
     }
 
     protected override void WndProc(ref Message m)
@@ -189,48 +174,24 @@ class BannerForm : Form
 
     void OnTimerTick(object sender, EventArgs e)
     {
-        RefreshZOrder();
+        RefreshVisibility();
     }
 
-    bool ShouldBeTopMost()
+    bool HasBeenIdleEnough()
     {
-        if (IsBootTopMost()) return true;
-        if (tray.IsPopupVisible) return true;
-
         var inputInfo = new LASTINPUTINFO();
         inputInfo.cbSize = LastInputInfoSize;
 
         if (!GetLastInputInfo(ref inputInfo)) return false;
 
         uint time = unchecked((uint)Environment.TickCount - inputInfo.dwTime);
-        return time >= Setting.Banner_TopMost_Idle_Milliseconds;
+        return time >= Setting.Banner_Show_Idle_Milliseconds;
     }
 
-    bool IsBootTopMost()
+    bool IsJustBooted()
     {
         uint time = unchecked((uint)Environment.TickCount - bootTickCount);
-        return time < Setting.Banner_TopMost_Boot_Milliseconds;
-    }
-
-    void SetBottom()
-    {
-        if (isTopMost && !SetTopMost(false))
-        {
-            isBottom = false;
-            return;
-        }
-
-        if (!IsHandleCreated) return;
-
-        bool moved = SetWindowPos(Handle, HWND_BOTTOM, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-
-        if (!moved)
-        {
-            isBottom = false;
-            return;
-        }
-
-        isBottom = true;
+        return time < Setting.Banner_Show_Boot_Milliseconds;
     }
 
     bool SetTopMost(bool value)
@@ -251,16 +212,16 @@ class BannerForm : Form
 
         if (InvokeRequired)
         {
-            BeginInvoke(new Action(RepositionIfVisible));
+            BeginInvoke(new Action(RepositionIfMonitoring));
             return;
         }
 
-        RepositionIfVisible();
+        RepositionIfMonitoring();
     }
 
-    void RepositionIfVisible()
+    void RepositionIfMonitoring()
     {
-        if (Visible) Position();
+        if (timer.Enabled) Position();
     }
 
     void Position()
