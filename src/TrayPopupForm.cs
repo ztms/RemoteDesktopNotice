@@ -18,6 +18,7 @@ class TrayPopupForm : Form
     Font baseFont;
     Font statusFont;
     Font timestampFont;
+    bool settingTheme;
 
     public event Action<BannerTheme> ThemeChanged;
     public event Action ExitClicked;
@@ -67,6 +68,8 @@ class TrayPopupForm : Form
         darkTheme.Margin = new Padding(0, 0, 0, 12);
         darkTheme.CheckedChanged += delegate
         {
+            if (settingTheme) return;
+
             BannerTheme theme = darkTheme.Checked ? BannerTheme.Dark : BannerTheme.Light;
             ApplyTheme(theme);
             Action<BannerTheme> handler = ThemeChanged;
@@ -116,7 +119,16 @@ class TrayPopupForm : Form
 
     public void SetTheme(BannerTheme theme)
     {
-        darkTheme.Checked = theme == BannerTheme.Dark;
+        settingTheme = true;
+        try
+        {
+            darkTheme.Checked = theme == BannerTheme.Dark;
+        }
+        finally
+        {
+            settingTheme = false;
+        }
+
         ApplyTheme(theme);
     }
 
