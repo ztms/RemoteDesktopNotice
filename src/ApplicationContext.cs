@@ -2,6 +2,7 @@ using System;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using Microsoft.Win32;
 
 class ApplicationContext : System.Windows.Forms.ApplicationContext
 {
@@ -15,16 +16,18 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
         // タスクトレイアイコン(NotifyIcon)の残骸が残る問題を回避するためにtry-catchでラップするらしい。残骸の挙動は未確認。
         try
         {
+            BannerTheme theme = GetDefaultTheme();
+
             tray = new TrayIcon();
             tray.PopupOpening += OnTrayPopupOpening;
             tray.ThemeChanged += OnTrayThemeChanged;
             tray.ExitClicked += OnTrayExitClicked;
 
-            banner = new BannerForm(tray);
+            banner = new BannerForm(tray, theme);
             banner.ShutdownOrRestartRequested += OnShutdownOrRestartRequested;
             banner.WTSSessionChanged += OnWTSSessionChanged;
 
-            tray.SetTheme(banner.Theme);
+            tray.SetTheme(theme);
 
             monitor = new WTSSessionMonitor();
             monitor.StateRefreshed += OnWTSSessionStateRefreshed;
@@ -37,6 +40,29 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
             if (tray != null) tray.Dispose();
             throw;
         }
+    }
+
+    static BannerTheme GetDefaultTheme()
+    {
+        try
+        {
+            using (RegistryKey key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"))
+            {
+                if (key != null)
+                {
+                    object value = key.GetValue("SystemUsesLightTheme");
+                    if (value is int && (int)value != 0)
+                    {
+                        return BannerTheme.Light;
+                    }
+                }
+            }
+        }
+        catch
+        {
+        }
+
+        return BannerTheme.Dark;
     }
 
     void OnTrayPopupOpening()

@@ -41,7 +41,7 @@ class BannerForm : Form
     public event Action<CancelEventArgs> ShutdownOrRestartRequested;
     public event Action WTSSessionChanged;
 
-    public BannerForm(TrayIcon tray)
+    public BannerForm(TrayIcon tray, BannerTheme theme)
     {
         this.tray = tray;
         bootTickCount = unchecked((uint)Environment.TickCount);
@@ -57,7 +57,7 @@ class BannerForm : Form
         box.BackColor = Color.Transparent;
         box.SizeMode = PictureBoxSizeMode.Normal;
 
-        SetTheme(GetDefaultTheme());
+        SetTheme(theme);
         Controls.Add(box);
         CreateHandle();
 
@@ -103,11 +103,6 @@ class BannerForm : Form
         if (Visible) Hide();
         if (isTopMost) SetTopMost(false);
         isBottom = false;
-    }
-
-    public BannerTheme Theme
-    {
-        get { return theme; }
     }
 
     public void SetTheme(BannerTheme theme)
@@ -300,29 +295,6 @@ class BannerForm : Form
             default:
                 throw new InvalidOperationException("未対応のバナー表示位置です: " + position);
         }
-    }
-
-    static BannerTheme GetDefaultTheme()
-    {
-        try
-        {
-            using (RegistryKey key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"))
-            {
-                if (key != null)
-                {
-                    object value = key.GetValue("SystemUsesLightTheme");
-                    if (value is int && (int)value != 0)
-                    {
-                        return BannerTheme.Light;
-                    }
-                }
-            }
-        }
-        catch
-        {
-        }
-
-        return BannerTheme.Dark;
     }
 
     static Image LoadImage(BannerTheme theme)
