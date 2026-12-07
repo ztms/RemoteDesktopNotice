@@ -44,7 +44,8 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
     {
         try
         {
-            using (var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"))
+            var keyName = @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
+            using (var key = Registry.CurrentUser.OpenSubKey(keyName))
             {
                 if (key != null)
                 {
