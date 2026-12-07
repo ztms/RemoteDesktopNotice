@@ -32,7 +32,6 @@ class BannerForm : Form
     Image image;
     TrayIcon tray;
     PictureBox box;
-    BannerTheme theme;
     uint bootTickCount;
     bool notificationRegistered;
     bool isTopMost;
@@ -107,11 +106,9 @@ class BannerForm : Form
 
     public void SetTheme(BannerTheme theme)
     {
-        if (image != null && this.theme == theme) return;
         if (image != null) image.Dispose();
         box.Image = image = LoadImage(theme);
         box.Size = Size = image.Size;
-        this.theme = theme;
         Position();
     }
 

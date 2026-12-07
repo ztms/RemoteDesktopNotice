@@ -19,15 +19,14 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
             BannerTheme theme = GetDefaultTheme();
 
             tray = new TrayIcon();
-            tray.PopupOpening += OnTrayPopupOpening;
-            tray.ThemeChanged += OnTrayThemeChanged;
-            tray.ExitClicked += OnTrayExitClicked;
-
             banner = new BannerForm(tray, theme);
             banner.ShutdownOrRestartRequested += OnShutdownOrRestartRequested;
             banner.WTSSessionChanged += OnWTSSessionChanged;
 
             tray.SetTheme(theme);
+            tray.PopupOpening += OnTrayPopupOpening;
+            tray.ThemeChanged += OnTrayThemeChanged;
+            tray.ExitClicked += OnTrayExitClicked;
 
             monitor = new WTSSessionMonitor();
             monitor.StateRefreshed += OnWTSSessionStateRefreshed;
