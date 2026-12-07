@@ -69,7 +69,7 @@ class BannerForm : Form
     {
         get
         {
-            CreateParams cp = base.CreateParams;
+            var cp = base.CreateParams;
             cp.ExStyle |= WS_EX_TOOLWINDOW;
             cp.ExStyle |= WS_EX_NOACTIVATE;
             return cp;
@@ -132,7 +132,7 @@ class BannerForm : Form
         {
             if ((m.LParam.ToInt64() & (ENDSESSION_CLOSEAPP | ENDSESSION_LOGOFF)) == 0)
             {
-                Action<CancelEventArgs> handler = ShutdownOrRestartRequested;
+                var handler = ShutdownOrRestartRequested;
                 if (handler != null)
                 {
                     var args = new CancelEventArgs(false);
@@ -148,7 +148,7 @@ class BannerForm : Form
 
         if (m.Msg == WM_WTSSESSION_CHANGE)
         {
-            Action handler = WTSSessionChanged;
+            var handler = WTSSessionChanged;
             if (handler != null) handler();
         }
 
@@ -184,13 +184,13 @@ class BannerForm : Form
 
         if (!GetLastInputInfo(ref inputInfo)) return false;
 
-        uint time = unchecked((uint)Environment.TickCount - inputInfo.dwTime);
+        var time = unchecked((uint)Environment.TickCount - inputInfo.dwTime);
         return time >= Setting.Banner_Show_Idle_Milliseconds;
     }
 
     bool IsJustBooted()
     {
-        uint time = unchecked((uint)Environment.TickCount - bootTickCount);
+        var time = unchecked((uint)Environment.TickCount - bootTickCount);
         return time < Setting.Banner_Show_Boot_Milliseconds;
     }
 
@@ -198,8 +198,8 @@ class BannerForm : Form
     {
         if (!IsHandleCreated) return false;
 
-        IntPtr insertAfter = value ? HWND_TOPMOST : HWND_NOTOPMOST;
-        bool moved = SetWindowPos(Handle, insertAfter, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
+        var insertAfter = value ? HWND_TOPMOST : HWND_NOTOPMOST;
+        var moved = SetWindowPos(Handle, insertAfter, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
 
         if (moved) isTopMost = value;
 
@@ -226,16 +226,16 @@ class BannerForm : Form
 
     void Position()
     {
-        Screen screen = Screen.PrimaryScreen;
+        var screen = Screen.PrimaryScreen;
         if (screen == null)
         {
             if (Screen.AllScreens.Length == 0) return;
             screen = Screen.AllScreens[0];
         }
 
-        Rectangle area = screen.WorkingArea;
-        int x = area.Left + (area.Width - Width) / 2;
-        int y = CalculateTop(Setting.Banner_Position, area, Height);
+        var area = screen.WorkingArea;
+        var x = area.Left + (area.Width - Width) / 2;
+        var y = CalculateTop(Setting.Banner_Position, area, Height);
 
         Location = new Point(x, y);
     }
@@ -257,8 +257,8 @@ class BannerForm : Form
 
     static Image LoadImage(Theme theme)
     {
-        string resource = theme == Theme.Light ? BannerLightResource : BannerDarkResource;
-        Stream stream = typeof(BannerForm).Assembly.GetManifestResourceStream(resource);
+        var resource = theme == Theme.Light ? BannerLightResource : BannerDarkResource;
+        var stream = typeof(BannerForm).Assembly.GetManifestResourceStream(resource);
 
         if (stream == null)
         {
@@ -269,7 +269,7 @@ class BannerForm : Form
         {
             try
             {
-                using (Image image = Image.FromStream(stream)) return new Bitmap(image);
+                using (var image = Image.FromStream(stream)) return new Bitmap(image);
             }
             catch (ArgumentException exception)
             {

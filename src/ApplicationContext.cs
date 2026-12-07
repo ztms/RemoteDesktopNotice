@@ -16,7 +16,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
         // タスクトレイアイコン(NotifyIcon)の残骸が残る問題を回避するためにtry-catchでラップするらしい。残骸の挙動は未確認。
         try
         {
-            Theme theme = GetDefaultTheme();
+            var theme = GetDefaultTheme();
 
             tray = new TrayIcon(theme);
             tray.PopupOpening += OnTrayPopupOpening;
@@ -44,11 +44,11 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
     {
         try
         {
-            using (RegistryKey key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"))
+            using (var key = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize"))
             {
                 if (key != null)
                 {
-                    object value = key.GetValue("SystemUsesLightTheme");
+                    var value = key.GetValue("SystemUsesLightTheme");
                     if (value is int && (int)value != 0)
                     {
                         return Theme.Light;
@@ -85,7 +85,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
 
     void OnShutdownOrRestartRequested(CancelEventArgs e)
     {
-        WTSSessionState state = monitor.GetFreshState();
+        var state = monitor.GetFreshState();
 
         if (monitor.StateHasActiveRemote(state))
         {

@@ -40,13 +40,13 @@ class TrayIcon : IDisposable
 
     void OnPopupThemeChanged(Theme theme)
     {
-        Action<Theme> handler = ThemeChanged;
+        var handler = ThemeChanged;
         if (handler != null) handler(theme);
     }
 
     void OnPopupExitClicked()
     {
-        Action handler = ExitClicked;
+        var handler = ExitClicked;
         if (handler != null) handler();
     }
 
@@ -96,7 +96,7 @@ class TrayIcon : IDisposable
     {
         if (e.Button != MouseButtons.Right && e.Button != MouseButtons.Left) return;
 
-        Action handler = PopupOpening;
+        var handler = PopupOpening;
         if (handler != null) handler();
 
         if (popup.Visible)

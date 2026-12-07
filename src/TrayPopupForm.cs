@@ -67,9 +67,9 @@ class TrayPopupForm : Form
         darkTheme.Margin = new Padding(0, 0, 0, 12);
         darkTheme.Click += delegate
         {
-            Theme theme = darkTheme.Checked ? Theme.Dark : Theme.Light;
+            var theme = darkTheme.Checked ? Theme.Dark : Theme.Light;
             ApplyTheme(theme);
-            Action<Theme> handler = ThemeChanged;
+            var handler = ThemeChanged;
             if (handler != null) handler(theme);
         };
 
@@ -84,7 +84,7 @@ class TrayPopupForm : Form
         exitButton.Click += delegate
         {
             Hide();
-            Action handler = ExitClicked;
+            var handler = ExitClicked;
             if (handler != null) handler();
         };
 
@@ -165,16 +165,16 @@ class TrayPopupForm : Form
     public void ShowAtCursor()
     {
         PerformLayout();
-        Point cursor = Cursor.Position;
-        Rectangle area = Screen.FromPoint(cursor).WorkingArea;
+        var cursor = Cursor.Position;
+        var area = Screen.FromPoint(cursor).WorkingArea;
 
-        int spaceRight = area.Right - cursor.X;
-        int spaceLeft = cursor.X - area.Left;
-        int x = spaceRight >= spaceLeft ? cursor.X : cursor.X - Width;
+        var spaceRight = area.Right - cursor.X;
+        var spaceLeft = cursor.X - area.Left;
+        var x = spaceRight >= spaceLeft ? cursor.X : cursor.X - Width;
 
-        int spaceBottom = area.Bottom - cursor.Y;
-        int spaceTop = cursor.Y - area.Top;
-        int y = spaceBottom >= spaceTop ? cursor.Y : cursor.Y - Height;
+        var spaceBottom = area.Bottom - cursor.Y;
+        var spaceTop = cursor.Y - area.Top;
+        var y = spaceBottom >= spaceTop ? cursor.Y : cursor.Y - Height;
 
         if (x + Width > area.Right) x = area.Right - Width;
         if (x < area.Left) x = area.Left;
@@ -205,7 +205,7 @@ class TrayPopupForm : Form
 
     static string LoadBuildTimestamp()
     {
-        Stream timestampStream = typeof(TrayPopupForm).Assembly.GetManifestResourceStream(BuildTimestampResourceName);
+        var timestampStream = typeof(TrayPopupForm).Assembly.GetManifestResourceStream(BuildTimestampResourceName);
 
         if (timestampStream == null)
         {
@@ -215,7 +215,7 @@ class TrayPopupForm : Form
         using (timestampStream)
         using (var reader = new StreamReader(timestampStream))
         {
-            string timestamp = reader.ReadToEnd();
+            var timestamp = reader.ReadToEnd();
             if (string.IsNullOrWhiteSpace(timestamp))
             {
                 throw new InvalidDataException("ビルド日時リソースが空です。");

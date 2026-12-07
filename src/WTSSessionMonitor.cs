@@ -28,7 +28,7 @@ class WTSSessionMonitor : IDisposable
 
     public void RefreshState()
     {
-        WTSSessionState state = GetFreshState();
+        var state = GetFreshState();
         if (state != WTSSessionState.Unknown)
         {
             lastKnownState = state;
@@ -37,7 +37,7 @@ class WTSSessionMonitor : IDisposable
         if (lastNotifiedState == state) return;
 
         lastNotifiedState = state;
-        Action<WTSSessionState> handler = StateRefreshed;
+        var handler = StateRefreshed;
         if (handler != null) handler(state);
     }
 
@@ -65,7 +65,7 @@ class WTSSessionMonitor : IDisposable
 
     static uint GetCurrentProcessId()
     {
-        using (Process process = Process.GetCurrentProcess()) return (uint)process.Id;
+        using (var process = Process.GetCurrentProcess()) return (uint)process.Id;
     }
 
     static WTSSessionState GetSystemState()
