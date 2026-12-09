@@ -24,16 +24,15 @@ class BannerForm : Form
     const uint SWP_NOACTIVATE = 0x0010;
 
     static readonly IntPtr HWND_TOPMOST = new IntPtr(-1);
-    static readonly IntPtr HWND_NOTOPMOST = new IntPtr(-2);
     static readonly uint LastInputInfoSize = (uint)Marshal.SizeOf(typeof(LASTINPUTINFO));
 
     Timer timer;
     Image image;
     TrayIcon tray;
     PictureBox box;
-    uint bootTickCount;
+    uint wakeTickCount;
+    bool isJustWaked;
     bool notificationRegistered;
-    bool isTopMost;
 
     public event Action<CancelEventArgs> ShutdownOrRestartRequested;
     public event Action WTSSessionChanged;
@@ -41,8 +40,8 @@ class BannerForm : Form
     public BannerForm(TrayIcon tray, Theme theme)
     {
         this.tray = tray;
-        bootTickCount = unchecked((uint)Environment.TickCount);
 
+        // タイトルとアイコンは、シャットダウン保留時にWindowsが表示するアプリ名・アイコンとして使われる。
         Text = Path.GetFileNameWithoutExtension(Application.ExecutablePath);
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         FormBorderStyle = FormBorderStyle.None;
@@ -81,9 +80,11 @@ class BannerForm : Form
         get { return true; }
     }
 
+    // 接続中になったときに呼ばれる。
     public void Wake()
     {
-        Position();
+        wakeTickCount = unchecked((uint)Environment.TickCount);
+        isJustWaked = true;
         RefreshVisibility();
         if (!timer.Enabled) timer.Start();
     }
@@ -92,28 +93,28 @@ class BannerForm : Form
     {
         if (timer.Enabled) timer.Stop();
         if (Visible) Hide();
-        if (isTopMost) SetTopMost(false);
+        isJustWaked = false;
     }
 
     public void SetTheme(Theme theme)
     {
-        if (image != null) image.Dispose();
+        var oldImage = image;
         box.Image = image = LoadImage(theme);
         box.Size = Size = image.Size;
-        Position();
+        if (oldImage != null) oldImage.Dispose();
+        if (Visible) Position();
     }
 
     public void ForceTopMost()
     {
-        if (Visible) SetTopMost(true);
+        if (Visible) BringToTopMost();
     }
 
     void RefreshVisibility()
     {
-        if (!tray.IsPopupVisible && !IsJustBooted() && !IsIdleEnough())
+        if (!tray.IsPopupVisible && !IsJustWaked() && !IsIdleEnough())
         {
             if (Visible) Hide();
-            if (isTopMost) SetTopMost(false);
             return;
         }
 
@@ -121,9 +122,8 @@ class BannerForm : Form
         {
             Position();
             Show();
+            BringToTopMost();
         }
-
-        if (!isTopMost) SetTopMost(true);
     }
 
     protected override void WndProc(ref Message m)
@@ -188,22 +188,22 @@ class BannerForm : Form
         return time >= Setting.Banner_Show_Idle_Milliseconds;
     }
 
-    bool IsJustBooted()
+    // 期限切れでフラグを下ろすため、TickCount が一周しても再び真になることはない。
+    bool IsJustWaked()
     {
-        var time = unchecked((uint)Environment.TickCount - bootTickCount);
-        return time < Setting.Banner_Show_Boot_Milliseconds;
+        if (!isJustWaked) return false;
+
+        var time = unchecked((uint)Environment.TickCount - wakeTickCount);
+        if (time < Setting.Banner_Show_Wake_Milliseconds) return true;
+
+        isJustWaked = false;
+        return false;
     }
 
-    bool SetTopMost(bool value)
+    // 非表示中は最前面である必要がないため、表示時にだけ最前面へ移動する。
+    void BringToTopMost()
     {
-        if (!IsHandleCreated) return false;
-
-        var insertAfter = value ? HWND_TOPMOST : HWND_NOTOPMOST;
-        var moved = SetWindowPos(Handle, insertAfter, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
-
-        if (moved) isTopMost = value;
-
-        return moved;
+        SetWindowPos(Handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
     }
 
     void OnDisplaySettingsChanged(object sender, EventArgs e)
@@ -212,16 +212,17 @@ class BannerForm : Form
 
         if (InvokeRequired)
         {
-            BeginInvoke(new Action(RepositionIfMonitoring));
+            BeginInvoke(new Action(RepositionIfVisible));
             return;
         }
 
-        RepositionIfMonitoring();
+        RepositionIfVisible();
     }
 
-    void RepositionIfMonitoring()
+    // 非表示中は次回表示時に位置を計算するため不要。
+    void RepositionIfVisible()
     {
-        if (timer.Enabled) Position();
+        if (Visible) Position();
     }
 
     void Position()
@@ -284,6 +285,7 @@ class BannerForm : Form
 
     protected override void Dispose(bool disposing)
     {
+        var icon = Icon;
         if (disposing)
         {
             SystemEvents.DisplaySettingsChanged -= OnDisplaySettingsChanged;
@@ -298,6 +300,9 @@ class BannerForm : Form
         }
 
         base.Dispose(disposing);
+
+        // ウィンドウ破棄後に解放する。
+        if (disposing) icon.Dispose();
     }
 
     [DllImport("user32.dll", SetLastError = true)]

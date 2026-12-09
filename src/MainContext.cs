@@ -4,14 +4,14 @@ using System.Runtime.InteropServices;
 using System.Windows.Forms;
 using Microsoft.Win32;
 
-class ApplicationContext : System.Windows.Forms.ApplicationContext
+class MainContext : ApplicationContext
 {
     TrayIcon tray;
     BannerForm banner;
     WTSSessionMonitor monitor;
     bool shutdownBlockReasonRegistered;
 
-    public ApplicationContext()
+    public MainContext()
     {
         // タスクトレイアイコン(NotifyIcon)の残骸が残る問題を回避するためにtry-catchでラップするらしい。残骸の挙動は未確認。
         try
@@ -83,31 +83,17 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
 
     void OnShutdownOrRestartRequested(CancelEventArgs e)
     {
-        var state = monitor.GetFreshState();
+        // 最新の状態を反映（変化があればバナーやブロック理由もイベント経由で更新される）。
+        monitor.RefreshState();
+        if (monitor.LastKnownState != WTSSessionState.ActiveRemote) return;
 
-        if (monitor.StateHasActiveRemote(state))
-        {
-            SetShutdownBlockReason(WTSSessionState.ActiveRemote);
-            e.Cancel = true;
-            return;
-        }
-
-        if (state != WTSSessionState.Unknown)
-        {
-            SetShutdownBlockReason(state);
-        }
+        SetShutdownBlockReason(WTSSessionState.ActiveRemote);
+        e.Cancel = true;
     }
 
     void OnWTSSessionStateRefreshed(WTSSessionState state)
     {
         tray.UpdateStatus(state);
-
-        if (state == WTSSessionState.Unknown)
-        {
-            banner.Sleep();
-            return;
-        }
-
         SetShutdownBlockReason(state);
 
         if (state == WTSSessionState.ActiveRemote)
@@ -122,8 +108,6 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
 
     void SetShutdownBlockReason(WTSSessionState state)
     {
-        if (!banner.IsHandleCreated) return;
-
         switch (state)
         {
             case WTSSessionState.ActiveRemote:
@@ -147,7 +131,7 @@ class ApplicationContext : System.Windows.Forms.ApplicationContext
         monitor.Dispose();
         tray.Dispose();
 
-        if (shutdownBlockReasonRegistered && banner.IsHandleCreated)
+        if (shutdownBlockReasonRegistered)
         {
             ShutdownBlockReasonDestroy(banner.Handle);
         }

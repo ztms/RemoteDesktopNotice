@@ -18,6 +18,7 @@ class TrayPopupForm : Form
     Font baseFont;
     Font statusFont;
     Font timestampFont;
+    int deactivatedTickCount = Environment.TickCount - Setting.Tray_ReopenGuard_Milliseconds;
 
     public event Action<Theme> ThemeChanged;
     public event Action ExitClicked;
@@ -102,11 +103,20 @@ class TrayPopupForm : Form
         layout.Controls.Add(exitButton, 0, 4);
         Controls.Add(layout);
 
-        Deactivate += delegate { Hide(); };
+        Deactivate += delegate
+        {
+            deactivatedTickCount = Environment.TickCount;
+            Hide();
+        };
         KeyDown += delegate(object sender, KeyEventArgs e)
         {
             if (e.KeyCode == Keys.Escape) Hide();
         };
+    }
+
+    public bool IsJustDeactivated()
+    {
+        return unchecked(Environment.TickCount - deactivatedTickCount) < Setting.Tray_ReopenGuard_Milliseconds;
     }
 
     public string StatusText

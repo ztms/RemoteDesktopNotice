@@ -33,10 +33,10 @@ class Program
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
 
-            ApplicationContext context;
+            MainContext context;
             try
             {
-                context = new ApplicationContext();
+                context = new MainContext();
             }
             catch (InvalidDataException exception)
             {

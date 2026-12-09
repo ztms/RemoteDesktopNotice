@@ -96,17 +96,19 @@ class TrayIcon : IDisposable
     {
         if (e.Button != MouseButtons.Right && e.Button != MouseButtons.Left) return;
 
-        var handler = PopupOpening;
-        if (handler != null) handler();
-
         if (popup.Visible)
         {
             popup.Hide();
+            return;
         }
-        else
-        {
-            popup.ShowAtCursor();
-        }
+
+        // アイコンのクリックでポップアップが非アクティブになり閉じた直後なら、開き直さない。
+        if (popup.IsJustDeactivated()) return;
+
+        var handler = PopupOpening;
+        if (handler != null) handler();
+
+        popup.ShowAtCursor();
     }
 
     public void Dispose()
