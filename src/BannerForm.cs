@@ -19,6 +19,10 @@ class BannerForm : Form
 
     const int WS_EX_TOOLWINDOW = 0x00000080;
     const int WS_EX_NOACTIVATE = 0x08000000;
+    const int WS_EX_LAYERED = 0x00080000;
+    const int ULW_ALPHA = 0x00000002;
+    const byte AC_SRC_OVER = 0x00;
+    const byte AC_SRC_ALPHA = 0x01;
     const uint SWP_NOSIZE = 0x0001;
     const uint SWP_NOMOVE = 0x0002;
     const uint SWP_NOACTIVATE = 0x0010;
@@ -27,9 +31,8 @@ class BannerForm : Form
     static readonly uint LastInputInfoSize = (uint)Marshal.SizeOf(typeof(LASTINPUTINFO));
 
     Timer timer;
-    Image image;
+    Bitmap image;
     TrayIcon tray;
-    PictureBox box;
     uint wakeTickCount;
     bool isJustWaked;
     bool notificationRegistered;
@@ -48,13 +51,7 @@ class BannerForm : Form
         StartPosition = FormStartPosition.Manual;
         ShowInTaskbar = false;
 
-        box = new PictureBox();
-        box.Location = Point.Empty;
-        box.BackColor = Color.Transparent;
-        box.SizeMode = PictureBoxSizeMode.Normal;
-
         SetTheme(theme);
-        Controls.Add(box);
         CreateHandle();
 
         timer = new Timer();
@@ -71,6 +68,8 @@ class BannerForm : Form
             var cp = base.CreateParams;
             cp.ExStyle |= WS_EX_TOOLWINDOW;
             cp.ExStyle |= WS_EX_NOACTIVATE;
+            // 画像の透明・半透明部分をデスクトップと合成して表示するため、レイヤードウィンドウにする。
+            cp.ExStyle |= WS_EX_LAYERED;
             return cp;
         }
     }
@@ -99,10 +98,39 @@ class BannerForm : Form
     public void SetTheme(Theme theme)
     {
         var oldImage = image;
-        box.Image = image = LoadImage(theme);
-        box.Size = Size = image.Size;
+        image = LoadImage(theme);
+        Size = image.Size;
         if (oldImage != null) oldImage.Dispose();
+        if (IsHandleCreated) UpdateLayeredImage();
         if (Visible) Position();
+    }
+
+    // レイヤードウィンドウの内容を画像で置き換える。OnPaint は使われない。
+    void UpdateLayeredImage()
+    {
+        var screenDc = GetDC(IntPtr.Zero);
+        var memoryDc = CreateCompatibleDC(screenDc);
+        var bitmap = image.GetHbitmap(Color.FromArgb(0));
+        var oldBitmap = SelectObject(memoryDc, bitmap);
+        try
+        {
+            var location = new POINT(Left, Top);
+            var size = new SIZE(image.Width, image.Height);
+            var source = new POINT(0, 0);
+            var blend = new BLENDFUNCTION();
+            blend.BlendOp = AC_SRC_OVER;
+            blend.SourceConstantAlpha = 255;
+            blend.AlphaFormat = AC_SRC_ALPHA;
+
+            UpdateLayeredWindow(Handle, screenDc, ref location, ref size, memoryDc, ref source, 0, ref blend, ULW_ALPHA);
+        }
+        finally
+        {
+            SelectObject(memoryDc, oldBitmap);
+            DeleteObject(bitmap);
+            DeleteDC(memoryDc);
+            ReleaseDC(IntPtr.Zero, screenDc);
+        }
     }
 
     public void ForceTopMost()
@@ -158,6 +186,7 @@ class BannerForm : Form
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
+        UpdateLayeredImage();
         notificationRegistered = WTSRegisterSessionNotification(Handle, NOTIFY_FOR_THIS_SESSION);
     }
 
@@ -330,4 +359,59 @@ class BannerForm : Form
 
     [DllImport("wtsapi32.dll", SetLastError = true)]
     static extern bool WTSUnRegisterSessionNotification(IntPtr windowHandle);
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct POINT
+    {
+        public int x;
+        public int y;
+        public POINT(int x, int y) { this.x = x; this.y = y; }
+    }
+
+    [StructLayout(LayoutKind.Sequential)]
+    struct SIZE
+    {
+        public int cx;
+        public int cy;
+        public SIZE(int cx, int cy) { this.cx = cx; this.cy = cy; }
+    }
+
+    [StructLayout(LayoutKind.Sequential, Pack = 1)]
+    struct BLENDFUNCTION
+    {
+        public byte BlendOp;
+        public byte BlendFlags;
+        public byte SourceConstantAlpha;
+        public byte AlphaFormat;
+    }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    static extern bool UpdateLayeredWindow(
+        IntPtr windowHandle,
+        IntPtr destinationDc,
+        ref POINT destinationPoint,
+        ref SIZE size,
+        IntPtr sourceDc,
+        ref POINT sourcePoint,
+        int colorKey,
+        ref BLENDFUNCTION blend,
+        int flags);
+
+    [DllImport("user32.dll")]
+    static extern IntPtr GetDC(IntPtr windowHandle);
+
+    [DllImport("user32.dll")]
+    static extern int ReleaseDC(IntPtr windowHandle, IntPtr dc);
+
+    [DllImport("gdi32.dll")]
+    static extern IntPtr CreateCompatibleDC(IntPtr dc);
+
+    [DllImport("gdi32.dll")]
+    static extern bool DeleteDC(IntPtr dc);
+
+    [DllImport("gdi32.dll")]
+    static extern IntPtr SelectObject(IntPtr dc, IntPtr gdiObject);
+
+    [DllImport("gdi32.dll")]
+    static extern bool DeleteObject(IntPtr gdiObject);
 }
