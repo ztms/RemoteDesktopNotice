@@ -285,7 +285,7 @@ class BannerForm : Form
         }
     }
 
-    static Image LoadImage(Theme theme)
+    static Bitmap LoadImage(Theme theme)
     {
         var resource = theme == Theme.Light ? BannerLightResource : BannerDarkResource;
         var stream = typeof(BannerForm).Assembly.GetManifestResourceStream(resource);
