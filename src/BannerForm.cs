@@ -255,24 +255,9 @@ class BannerForm : Form
 
         var area = screen.WorkingArea;
         var x = area.Left + (area.Width - Width) / 2;
-        var y = CalculateTop(Setting.Banner_Position, area, Height);
+        var y = area.Bottom - Height;
 
         Location = new Point(x, y);
-    }
-
-    static int CalculateTop(BannerPosition position, Rectangle area, int bannerHeight)
-    {
-        switch (position)
-        {
-            case BannerPosition.BottomCenter:
-                return area.Bottom - bannerHeight - Setting.Banner_Margin_Pixels;
-            case BannerPosition.TopCenter:
-                return area.Top + Setting.Banner_Margin_Pixels;
-            case BannerPosition.Center:
-                return area.Top + (area.Height - bannerHeight) / 2;
-            default:
-                throw new InvalidOperationException("未対応のバナー表示位置です: " + position);
-        }
     }
 
     static Bitmap LoadImage()
