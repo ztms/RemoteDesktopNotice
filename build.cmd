@@ -3,8 +3,7 @@ chcp 65001 >nul
 setlocal
 
 set "OUTPUT_EXE=リモートデスクトップ接続中.exe"
-set "BANNER_DARK=assets\BannerDark.png"
-set "BANNER_LIGHT=assets\BannerLight.png"
+set "BANNER=assets\Banner.png"
 set "ICON_FILE=assets\App.ico"
 set "BUILD_TIMESTAMP_FILE=%TEMP%\%RANDOM%_%RANDOM%.txt"
 set "CSC=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
@@ -19,16 +18,9 @@ if not exist "%CSC%" (
     exit /b 1
 )
 
-if not exist "%~dp0%BANNER_DARK%" (
-    echo Banner dark image was not found:
-    echo %~dp0%BANNER_DARK%
-    pause
-    exit /b 1
-)
-
-if not exist "%~dp0%BANNER_LIGHT%" (
-    echo Banner light image was not found:
-    echo %~dp0%BANNER_LIGHT%
+if not exist "%~dp0%BANNER%" (
+    echo Banner image was not found:
+    echo %~dp0%BANNER%
     pause
     exit /b 1
 )
@@ -60,8 +52,7 @@ if errorlevel 1 (
  /reference:System.Drawing.dll ^
  /reference:System.Windows.Forms.dll ^
  /win32icon:"%~dp0%ICON_FILE%" ^
- /resource:"%~dp0%BANNER_DARK%",BannerDark ^
- /resource:"%~dp0%BANNER_LIGHT%",BannerLight ^
+ /resource:"%~dp0%BANNER%",Banner ^
  /resource:"%BUILD_TIMESTAMP_FILE%",BuildTimestamp ^
  /out:"%~dp0%OUTPUT_EXE%" ^
  "%~dp0src\*.cs"

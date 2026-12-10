@@ -10,17 +10,13 @@ class TrayPopupForm : Form
     Label headline;
     Label status;
     Label timestamp;
-    CheckBox darkTheme;
     Button exitButton;
     Color borderColor = Color.FromArgb(190, 190, 190);
-    Color statusDarkColor = Setting.WTSSession_Unknown_DarkColor;
-    Color statusLightColor = Setting.WTSSession_Unknown_LightColor;
     Font baseFont;
     Font statusFont;
     Font timestampFont;
     int deactivatedTickCount = Environment.TickCount - Setting.Tray_ReopenGuard_Milliseconds;
 
-    public event Action<Theme> ThemeChanged;
     public event Action ExitClicked;
 
     public TrayPopupForm()
@@ -60,23 +56,18 @@ class TrayPopupForm : Form
         timestamp.TextAlign = ContentAlignment.MiddleCenter;
         timestamp.Anchor = AnchorStyles.None;
         timestamp.Margin = new Padding(0, 0, 0, 12);
+        timestamp.ForeColor = SystemColors.GrayText;
 
-        darkTheme = new CheckBox();
-        darkTheme.Text = Setting.Tray_DarkTheme;
-        darkTheme.AutoSize = true;
-        darkTheme.Anchor = AnchorStyles.None;
-        darkTheme.Margin = new Padding(0, 0, 0, 12);
-        darkTheme.Click += delegate
-        {
-            var theme = darkTheme.Checked ? Theme.Dark : Theme.Light;
-            ApplyTheme(theme);
-            var handler = ThemeChanged;
-            if (handler != null) handler(theme);
-        };
+        headline.ForeColor = SystemColors.GrayText;
 
         exitButton = new Button();
         exitButton.Text = Setting.Tray_ExitButton;
         exitButton.FlatStyle = FlatStyle.Flat;
+        exitButton.BackColor = Color.FromArgb(240, 240, 240);
+        exitButton.ForeColor = SystemColors.ControlText;
+        exitButton.FlatAppearance.BorderColor = Color.FromArgb(190, 190, 190);
+        exitButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(225, 225, 225);
+        exitButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(210, 210, 210);
         exitButton.AutoSize = true;
         exitButton.Padding = new Padding(9, 1, 9, 1);
         exitButton.MinimumSize = new Size(80, 26);
@@ -95,12 +86,11 @@ class TrayPopupForm : Form
         layout.AutoSize = true;
         layout.AutoSizeMode = AutoSizeMode.GrowAndShrink;
         layout.ColumnCount = 1;
-        layout.RowCount = 5;
+        layout.RowCount = 4;
         layout.Controls.Add(headline, 0, 0);
         layout.Controls.Add(status, 0, 1);
-        layout.Controls.Add(darkTheme, 0, 2);
-        layout.Controls.Add(timestamp, 0, 3);
-        layout.Controls.Add(exitButton, 0, 4);
+        layout.Controls.Add(timestamp, 0, 2);
+        layout.Controls.Add(exitButton, 0, 3);
         Controls.Add(layout);
 
         Deactivate += delegate
@@ -124,52 +114,10 @@ class TrayPopupForm : Form
         get { return status.Text; }
     }
 
-    public void SetTheme(Theme theme)
-    {
-        darkTheme.Checked = theme == Theme.Dark;
-        ApplyTheme(theme);
-    }
-
-    void ApplyTheme(Theme theme)
-    {
-        if (theme == Theme.Dark)
-        {
-            BackColor = Color.FromArgb(38, 38, 38);
-            borderColor = Color.FromArgb(72, 72, 72);
-            headline.ForeColor = Color.FromArgb(170, 170, 170);
-            status.ForeColor = statusDarkColor;
-            timestamp.ForeColor = Color.FromArgb(170, 170, 170);
-            darkTheme.ForeColor = Color.FromArgb(240, 240, 240);
-            exitButton.BackColor = Color.FromArgb(52, 52, 52);
-            exitButton.ForeColor = Color.FromArgb(240, 240, 240);
-            exitButton.FlatAppearance.BorderColor = Color.FromArgb(85, 85, 85);
-            exitButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(68, 68, 68);
-            exitButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(42, 42, 42);
-        }
-        else
-        {
-            BackColor = SystemColors.Window;
-            borderColor = Color.FromArgb(190, 190, 190);
-            headline.ForeColor = SystemColors.GrayText;
-            status.ForeColor = statusLightColor;
-            timestamp.ForeColor = SystemColors.GrayText;
-            darkTheme.ForeColor = SystemColors.ControlText;
-            exitButton.BackColor = Color.FromArgb(240, 240, 240);
-            exitButton.ForeColor = SystemColors.ControlText;
-            exitButton.FlatAppearance.BorderColor = Color.FromArgb(190, 190, 190);
-            exitButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(225, 225, 225);
-            exitButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(210, 210, 210);
-        }
-
-        Invalidate();
-    }
-
-    public void SetStatus(string text, Color darkColor, Color lightColor)
+    public void SetStatus(string text, Color color)
     {
         status.Text = text;
-        statusDarkColor = darkColor;
-        statusLightColor = lightColor;
-        status.ForeColor = darkTheme.Checked ? statusDarkColor : statusLightColor;
+        status.ForeColor = color;
     }
 
     public void ShowAtCursor()

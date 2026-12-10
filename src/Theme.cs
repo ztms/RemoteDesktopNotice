@@ -1,5 +1,0 @@
-enum Theme
-{
-    Dark,
-    Light
-}

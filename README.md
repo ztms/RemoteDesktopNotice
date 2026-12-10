@@ -3,7 +3,7 @@
 Windowsリモートデスクトップ先PCをうっかりシャットダウンしないようにそっと注意喚起するユーティリティです。
 
 <p align="center">
-  <img src="assets/BannerDark.png" alt="Remote Desktop Notice banner">
+  <img src="assets/Banner.png" alt="Remote Desktop Notice banner">
 </p>
 
 ## 機能

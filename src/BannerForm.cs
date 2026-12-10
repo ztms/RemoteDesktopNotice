@@ -8,8 +8,7 @@ using Microsoft.Win32;
 
 class BannerForm : Form
 {
-    const string BannerDarkResource = "BannerDark";
-    const string BannerLightResource = "BannerLight";
+    const string BannerResource = "Banner";
 
     const int WM_WTSSESSION_CHANGE = 0x02B1;
     const int WM_QUERYENDSESSION = 0x0011;
@@ -40,7 +39,7 @@ class BannerForm : Form
     public event Action<CancelEventArgs> ShutdownOrRestartRequested;
     public event Action WTSSessionChanged;
 
-    public BannerForm(TrayIcon tray, Theme theme)
+    public BannerForm(TrayIcon tray)
     {
         this.tray = tray;
 
@@ -51,7 +50,8 @@ class BannerForm : Form
         StartPosition = FormStartPosition.Manual;
         ShowInTaskbar = false;
 
-        SetTheme(theme);
+        image = LoadImage();
+        Size = image.Size;
         CreateHandle();
 
         timer = new Timer();
@@ -93,16 +93,6 @@ class BannerForm : Form
         if (timer.Enabled) timer.Stop();
         if (Visible) Hide();
         isJustWaked = false;
-    }
-
-    public void SetTheme(Theme theme)
-    {
-        var oldImage = image;
-        image = LoadImage(theme);
-        Size = image.Size;
-        if (oldImage != null) oldImage.Dispose();
-        if (IsHandleCreated) UpdateLayeredImage();
-        if (Visible) Position();
     }
 
     // レイヤードウィンドウの内容を画像で置き換える。OnPaint は使われない。
@@ -285,14 +275,12 @@ class BannerForm : Form
         }
     }
 
-    static Bitmap LoadImage(Theme theme)
+    static Bitmap LoadImage()
     {
-        var resource = theme == Theme.Light ? BannerLightResource : BannerDarkResource;
-        var stream = typeof(BannerForm).Assembly.GetManifestResourceStream(resource);
-
+        var stream = typeof(BannerForm).Assembly.GetManifestResourceStream(BannerResource);
         if (stream == null)
         {
-            throw new InvalidDataException("埋め込み画像リソースが見つかりません: " + resource);
+            throw new InvalidDataException("埋め込み画像リソースが見つかりません: " + BannerResource);
         }
 
         using (stream)

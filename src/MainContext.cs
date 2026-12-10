@@ -2,7 +2,6 @@ using System;
 using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
-using Microsoft.Win32;
 
 class MainContext : ApplicationContext
 {
@@ -16,14 +15,11 @@ class MainContext : ApplicationContext
         // タスクトレイアイコン(NotifyIcon)の残骸が残る問題を回避するためにtry-catchでラップするらしい。残骸の挙動は未確認。
         try
         {
-            var theme = IsSystemUsingLightTheme() ? Theme.Light : Theme.Dark;
-
-            tray = new TrayIcon(theme);
+            tray = new TrayIcon();
             tray.PopupOpening += OnTrayPopupOpening;
-            tray.ThemeChanged += OnTrayThemeChanged;
             tray.ExitClicked += OnTrayExitClicked;
 
-            banner = new BannerForm(tray, theme);
+            banner = new BannerForm(tray);
             banner.ShutdownOrRestartRequested += OnShutdownOrRestartRequested;
             banner.WTSSessionChanged += OnWTSSessionChanged;
 
@@ -40,35 +36,9 @@ class MainContext : ApplicationContext
         }
     }
 
-    static bool IsSystemUsingLightTheme()
-    {
-        try
-        {
-            var keyName = @"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize";
-            using (var key = Registry.CurrentUser.OpenSubKey(keyName))
-            {
-                if (key != null)
-                {
-                    var value = key.GetValue("SystemUsesLightTheme");
-                    return value is int && (int)value != 0;
-                }
-            }
-        }
-        catch
-        {
-        }
-
-        return false;
-    }
-
     void OnTrayPopupOpening()
     {
         banner.ForceTopMost();
-    }
-
-    void OnTrayThemeChanged(Theme theme)
-    {
-        banner.SetTheme(theme);
     }
 
     void OnTrayExitClicked()

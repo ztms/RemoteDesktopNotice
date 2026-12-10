@@ -9,10 +9,9 @@ class TrayIcon : IDisposable
     TrayPopupForm popup;
 
     public event Action PopupOpening;
-    public event Action<Theme> ThemeChanged;
     public event Action ExitClicked;
 
-    public TrayIcon(Theme theme)
+    public TrayIcon()
     {
         // タスクトレイアイコン(NotifyIcon)の残骸が残る問題を回避するためにtry-catchでラップするらしい。残骸の挙動は未確認。
         try
@@ -20,7 +19,6 @@ class TrayIcon : IDisposable
             appIcon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
 
             popup = new TrayPopupForm();
-            popup.ThemeChanged += OnPopupThemeChanged;
             popup.ExitClicked += OnPopupExitClicked;
 
             icon = new NotifyIcon();
@@ -29,19 +27,12 @@ class TrayIcon : IDisposable
             icon.Visible = true;
 
             UpdateStatus(WTSSessionState.Unknown);
-            SetTheme(theme);
         }
         catch
         {
             Dispose();
             throw;
         }
-    }
-
-    void OnPopupThemeChanged(Theme theme)
-    {
-        var handler = ThemeChanged;
-        if (handler != null) handler(theme);
     }
 
     void OnPopupExitClicked()
@@ -55,39 +46,30 @@ class TrayIcon : IDisposable
         get { return popup.Visible; }
     }
 
-    public void SetTheme(Theme theme)
-    {
-        popup.SetTheme(theme);
-    }
-
     public void UpdateStatus(WTSSessionState state)
     {
         string statusText;
-        Color statusDarkColor;
-        Color statusLightColor;
+        Color statusColor;
         switch (state)
         {
             case WTSSessionState.NotRemote:
             case WTSSessionState.InactiveRemote:
                 statusText = Setting.WTSSession_NotRemote_Text;
-                statusDarkColor = Setting.WTSSession_NotRemote_DarkColor;
-                statusLightColor = Setting.WTSSession_NotRemote_LightColor;
+                statusColor = Setting.WTSSession_NotRemote_Color;
                 break;
             case WTSSessionState.ActiveRemote:
                 statusText = Setting.WTSSession_ActiveRemote_Text;
-                statusDarkColor = Setting.WTSSession_ActiveRemote_DarkColor;
-                statusLightColor = Setting.WTSSession_ActiveRemote_LightColor;
+                statusColor = Setting.WTSSession_ActiveRemote_Color;
                 break;
             default:
                 statusText = Setting.WTSSession_Unknown_Text;
-                statusDarkColor = Setting.WTSSession_Unknown_DarkColor;
-                statusLightColor = Setting.WTSSession_Unknown_LightColor;
+                statusColor = Setting.WTSSession_Unknown_Color;
                 break;
         }
 
         if (popup.StatusText != statusText)
         {
-            popup.SetStatus(statusText, statusDarkColor, statusLightColor);
+            popup.SetStatus(statusText, statusColor);
             icon.Text = Setting.Tray_Headline + "：" + statusText;
         }
     }
