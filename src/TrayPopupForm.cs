@@ -1,6 +1,7 @@
 using System;
 using System.Drawing;
 using System.IO;
+using System.Diagnostics;
 using System.Windows.Forms;
 
 class TrayPopupForm : Form
@@ -15,7 +16,8 @@ class TrayPopupForm : Form
     Font baseFont;
     Font statusFont;
     Font timestampFont;
-    int deactivatedTickCount = Environment.TickCount - Setting.Tray_ReopenGuard_Milliseconds;
+    Stopwatch deactivationTimer = Stopwatch.StartNew();
+    bool hasDeactivated;
 
     public event Action ExitClicked;
 
@@ -76,8 +78,7 @@ class TrayPopupForm : Form
         exitButton.Click += delegate
         {
             Hide();
-            var handler = ExitClicked;
-            if (handler != null) handler();
+            BeginInvoke(new Action(OnExitRequested));
         };
 
         var layout = new TableLayoutPanel();
@@ -95,7 +96,8 @@ class TrayPopupForm : Form
 
         Deactivate += delegate
         {
-            deactivatedTickCount = Environment.TickCount;
+            hasDeactivated = true;
+            deactivationTimer.Restart();
             Hide();
         };
         KeyDown += delegate(object sender, KeyEventArgs e)
@@ -106,7 +108,13 @@ class TrayPopupForm : Form
 
     public bool IsJustDeactivated()
     {
-        return unchecked(Environment.TickCount - deactivatedTickCount) < Setting.Tray_ReopenGuard_Milliseconds;
+        return hasDeactivated && deactivationTimer.ElapsedMilliseconds < Setting.Tray_ReopenGuard_Milliseconds;
+    }
+
+    void OnExitRequested()
+    {
+        var handler = ExitClicked;
+        if (handler != null) handler();
     }
 
     public string StatusText
@@ -142,6 +150,7 @@ class TrayPopupForm : Form
         Location = new Point(x, y);
         Show();
         Activate();
+        BringToFront();
     }
 
     protected override void OnPaint(PaintEventArgs e)

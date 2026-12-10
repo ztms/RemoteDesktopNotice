@@ -98,6 +98,7 @@ class WTSSessionMonitor : IDisposable
         timer.Dispose();
     }
 
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport("wtsapi32.dll", SetLastError = true, CharSet = CharSet.Unicode)]
     static extern bool WTSQuerySessionInformation(
         IntPtr serverHandle,
@@ -106,6 +107,7 @@ class WTSSessionMonitor : IDisposable
         out IntPtr buffer,
         out int bytesReturned);
 
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport("wtsapi32.dll")]
     static extern void WTSFreeMemory(IntPtr memory);
 }

@@ -12,11 +12,10 @@ class MainContext : ApplicationContext
 
     public MainContext()
     {
-        // タスクトレイアイコン(NotifyIcon)の残骸が残る問題を回避するためにtry-catchでラップするらしい。残骸の挙動は未確認。
+        // タスクトレイアイコン(NotifyIcon)の残骸が残る問題を回避するためにtry-catchでラップするらしい（残骸の挙動は未確認）
         try
         {
             tray = new TrayIcon();
-            tray.PopupOpening += OnTrayPopupOpening;
             tray.ExitClicked += OnTrayExitClicked;
 
             banner = new BannerForm(tray);
@@ -36,11 +35,6 @@ class MainContext : ApplicationContext
         }
     }
 
-    void OnTrayPopupOpening()
-    {
-        banner.ForceTopMost();
-    }
-
     void OnTrayExitClicked()
     {
         ExitThread();
@@ -53,7 +47,7 @@ class MainContext : ApplicationContext
 
     void OnShutdownOrRestartRequested(CancelEventArgs e)
     {
-        // 最新の状態を反映（変化があればバナーやブロック理由もイベント経由で更新される）。
+        // 最新の状態を反映（変化があればバナーやブロック理由もイベント経由で更新される）
         monitor.RefreshState();
         if (monitor.LastKnownState != WTSSessionState.ActiveRemote) return;
 
@@ -98,21 +92,23 @@ class MainContext : ApplicationContext
 
     protected override void ExitThreadCore()
     {
-        monitor.Dispose();
-        tray.Dispose();
+        if (monitor != null) monitor.Dispose();
+        if (tray != null) tray.Dispose();
 
-        if (shutdownBlockReasonRegistered)
+        if (shutdownBlockReasonRegistered && banner != null && banner.IsHandleCreated)
         {
             ShutdownBlockReasonDestroy(banner.Handle);
         }
 
-        banner.Dispose();
+        if (banner != null) banner.Dispose();
         base.ExitThreadCore();
     }
 
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
     static extern bool ShutdownBlockReasonCreate(IntPtr windowHandle, string reason);
 
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport("user32.dll", SetLastError = true)]
     static extern bool ShutdownBlockReasonDestroy(IntPtr windowHandle);
 }

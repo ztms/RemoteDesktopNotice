@@ -123,14 +123,20 @@ class BannerForm : Form
         }
     }
 
-    public void ForceTopMost()
-    {
-        if (Visible) BringToTopMost();
-    }
-
     void RefreshVisibility()
     {
-        if (!tray.IsPopupVisible && !IsJustWaked() && !IsIdleEnough())
+        // トレイポップアップ表示中はバナーも表示して結びつきを明示する
+        if (tray.IsPopupVisible)
+        {
+            if (!Visible)
+            {
+                Position();
+                Show();
+            }
+            return;
+        }
+
+        if (!IsJustWaked() && !IsIdleEnough())
         {
             if (Visible) Hide();
             return;
@@ -304,9 +310,10 @@ class BannerForm : Form
         base.Dispose(disposing);
 
         // ウィンドウ破棄後に解放する。
-        if (disposing) icon.Dispose();
+        if (disposing && icon != null) icon.Dispose();
     }
 
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport("user32.dll", SetLastError = true)]
     static extern bool SetWindowPos(
         IntPtr windowHandle,
@@ -324,12 +331,15 @@ class BannerForm : Form
         public uint dwTime;
     }
 
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport("user32.dll", SetLastError = true)]
     static extern bool GetLastInputInfo(ref LASTINPUTINFO inputInfo);
 
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport("wtsapi32.dll", SetLastError = true)]
     static extern bool WTSRegisterSessionNotification(IntPtr windowHandle, int flags);
 
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport("wtsapi32.dll", SetLastError = true)]
     static extern bool WTSUnRegisterSessionNotification(IntPtr windowHandle);
 
@@ -358,6 +368,7 @@ class BannerForm : Form
         public byte AlphaFormat;
     }
 
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport("user32.dll", SetLastError = true)]
     static extern bool UpdateLayeredWindow(
         IntPtr windowHandle,
@@ -370,21 +381,27 @@ class BannerForm : Form
         ref BLENDFUNCTION blend,
         int flags);
 
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport("user32.dll")]
     static extern IntPtr GetDC(IntPtr windowHandle);
 
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport("user32.dll")]
     static extern int ReleaseDC(IntPtr windowHandle, IntPtr dc);
 
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport("gdi32.dll")]
     static extern IntPtr CreateCompatibleDC(IntPtr dc);
 
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport("gdi32.dll")]
     static extern bool DeleteDC(IntPtr dc);
 
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport("gdi32.dll")]
     static extern IntPtr SelectObject(IntPtr dc, IntPtr gdiObject);
 
+    [DefaultDllImportSearchPaths(DllImportSearchPath.System32)]
     [DllImport("gdi32.dll")]
     static extern bool DeleteObject(IntPtr gdiObject);
 }

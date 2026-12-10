@@ -8,7 +8,6 @@ class TrayIcon : IDisposable
     NotifyIcon icon;
     TrayPopupForm popup;
 
-    public event Action PopupOpening;
     public event Action ExitClicked;
 
     public TrayIcon()
@@ -86,9 +85,6 @@ class TrayIcon : IDisposable
 
         // アイコンのクリックでポップアップが非アクティブになり閉じた直後なら、開き直さない。
         if (popup.IsJustDeactivated()) return;
-
-        var handler = PopupOpening;
-        if (handler != null) handler();
 
         popup.ShowAtCursor();
     }
