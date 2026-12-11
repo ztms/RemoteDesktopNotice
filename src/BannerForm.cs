@@ -156,26 +156,28 @@ class BannerForm : Form
         // トレイポップアップ表示中はバナーも表示して結びつきを明示する
         if (tray.IsPopupVisible)
         {
-            if (!Visible) ShowBanner(false);
+            if (!Visible) ShowBanner();
             return;
         }
 
         if (IsJustWaked() || IsIdleEnough())
         {
-            if (!Visible) ShowBanner(true);
+            if (!Visible)
+            {
+                ShowBanner();
+                BringToTopMost();
+            }
             return;
         }
 
         if (Visible) HideBanner();
     }
 
-    void ShowBanner(bool toTop)
+    void ShowBanner()
     {
         PaintBitmap();
         Position();
         Show();
-
-        if (toTop) BringToTopMost();
     }
 
     void HideBanner()
@@ -208,7 +210,7 @@ class BannerForm : Form
         return time >= Setting.Banner_Show_Idle_Milliseconds;
     }
 
-    // 最前面へ移動
+    // 最前面へ
     void BringToTopMost()
     {
         SetWindowPos(Handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
