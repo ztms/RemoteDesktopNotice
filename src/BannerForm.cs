@@ -96,7 +96,7 @@ class BannerForm : Form
     public void Sleep()
     {
         if (timer.Enabled) timer.Stop();
-        if (Visible) Hide();
+        if (Visible) HideBanner();
         isJustWaked = false;
     }
 
@@ -135,28 +135,36 @@ class BannerForm : Form
         {
             if (!Visible)
             {
-                LoadNextBanner();
-                Position();
-                Show();
-                UpdateLayeredImage();
+                ShowBanner(false);
             }
             return;
         }
 
         if (!IsJustWaked() && !IsIdleEnough())
         {
-            if (Visible) Hide();
+            if (Visible) HideBanner();
             return;
         }
 
         if (!Visible)
         {
-            LoadNextBanner();
-            Position();
-            Show();
-            UpdateLayeredImage();
-            BringToTopMost();
+            ShowBanner(true);
         }
+    }
+
+    void ShowBanner(bool bringToTopMost)
+    {
+        Position();
+        Show();
+        UpdateLayeredImage();
+
+        if (bringToTopMost) BringToTopMost();
+    }
+
+    void HideBanner()
+    {
+        Hide();
+        LoadNextBanner();
     }
 
     protected override void WndProc(ref Message m)
