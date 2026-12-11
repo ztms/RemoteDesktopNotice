@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.ComponentModel;
 using System.Drawing;
 using System.IO;
@@ -8,11 +9,7 @@ using Microsoft.Win32;
 
 class BannerForm : Form
 {
-    static string[] BannerResources = new string[]
-    {
-        "Banner01",
-        "Banner02"
-    };
+    const string BannerResource = "Banner";
 
     const int WM_WTSSESSION_CHANGE = 0x02B1;
     const int WM_QUERYENDSESSION = 0x0011;
@@ -40,6 +37,8 @@ class BannerForm : Form
     bool isJustWaked;
     bool notificationRegistered;
     int bannerIndex;
+    bool imageDirErrorNotified;
+    HashSet<string> imageLoadErrorsNotified = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
     public event Action<CancelEventArgs> ShutdownOrRestartRequested;
     public event Action WTSSessionChanged;
@@ -55,8 +54,7 @@ class BannerForm : Form
         StartPosition = FormStartPosition.Manual;
         ShowInTaskbar = false;
 
-        image = LoadImage(BannerResources[0]);
-        Size = image.Size;
+        RefreshImage();
         CreateHandle();
 
         timer = new Timer();
@@ -164,7 +162,7 @@ class BannerForm : Form
     void HideBanner()
     {
         Hide();
-        LoadNextBanner();
+        RefreshImage();
     }
 
     protected override void WndProc(ref Message m)
@@ -283,14 +281,110 @@ class BannerForm : Form
         Location = new Point(x, y);
     }
 
-    void LoadNextBanner()
+    void RefreshImage()
     {
-        bannerIndex = (bannerIndex + 1) % BannerResources.Length;
-        var newImage = LoadImage(BannerResources[bannerIndex]);
-        var oldImage = image;
-        image = newImage;
-        Size = image.Size;
-        oldImage.Dispose();
+        var dir = Path.GetDirectoryName(Application.ExecutablePath);
+        var basename = Path.GetFileNameWithoutExtension(Application.ExecutablePath);
+        var imageDir = Path.Combine(dir, basename);
+
+        if (Directory.Exists(imageDir))
+        {
+            var files = new List<string>();
+            try
+            {
+                foreach (var file in Directory.GetFiles(imageDir))
+                {
+                    var ext = Path.GetExtension(file);
+                    if (ext == null) continue;
+
+                    ext = ext.ToLowerInvariant();
+                    if (ext == ".png" || ext == ".jpg" || ext == ".jpeg")
+                    {
+                        files.Add(file);
+                    }
+                }
+            }
+            catch (IOException ex)
+            {
+                NotifyImageDirectoryError(imageDir, ex);
+            }
+            catch (UnauthorizedAccessException ex)
+            {
+                NotifyImageDirectoryError(imageDir, ex);
+            }
+
+            if (files.Count > 0)
+            {
+                var banners = files.ToArray();
+                Array.Sort(banners, delegate(string s1, string s2)
+                {
+                    return StringComparer.OrdinalIgnoreCase.Compare(Path.GetFileName(s1), Path.GetFileName(s2));
+                });
+
+                var index = bannerIndex % banners.Length;
+                Bitmap newImage = null;
+                try
+                {
+                    using (var source = Image.FromFile(banners[index]))
+                    {
+                        newImage = new Bitmap(source);
+                    }
+                }
+                catch (ArgumentException ex)
+                {
+                    NotifyImageLoadError(banners[index], ex);
+                }
+                catch (IOException ex)
+                {
+                    NotifyImageLoadError(banners[index], ex);
+                }
+                catch (UnauthorizedAccessException ex)
+                {
+                    NotifyImageLoadError(banners[index], ex);
+                }
+                catch (OutOfMemoryException ex)
+                {
+                    NotifyImageLoadError(banners[index], ex);
+                }
+                catch (ExternalException ex)
+                {
+                    NotifyImageLoadError(banners[index], ex);
+                }
+
+                if (newImage != null)
+                {
+                    var oldImage = image;
+                    image = newImage;
+                    Size = image.Size;
+                    if (oldImage != null) oldImage.Dispose();
+                    bannerIndex++;
+                    return;
+                }
+            }
+        }
+
+        if (image == null)
+        {
+            image = LoadImage(BannerResource);
+            Size = image.Size;
+        }
+    }
+
+    void NotifyImageDirectoryError(string directory, Exception ex)
+    {
+        if (imageDirErrorNotified) return;
+        imageDirErrorNotified = true;
+
+        var message = "バナー画像フォルダを読み込めませんでした。\n\n" + directory + "\n\n" + ex.Message;
+        MessageBox.Show(this, message, "バナー画像フォルダの読み込みエラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
+    }
+
+    void NotifyImageLoadError(string file, Exception ex)
+    {
+        if (!imageLoadErrorsNotified.Add(file)) return;
+
+        var message = "バナー画像を読み込めませんでした。\n\n" + file + "\n\n" + ex.Message;
+        MessageBox.Show(this, message, "バナー画像の読み込みエラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
 
     static Bitmap LoadImage(string resource)
@@ -307,13 +401,13 @@ class BannerForm : Form
             {
                 using (var image = Image.FromStream(stream)) return new Bitmap(image);
             }
-            catch (ArgumentException exception)
+            catch (ArgumentException ex)
             {
-                throw new InvalidDataException("埋め込み画像を読み込めません。", exception);
+                throw new InvalidDataException("埋め込み画像を読み込めません。", ex);
             }
-            catch (OutOfMemoryException exception)
+            catch (OutOfMemoryException ex)
             {
-                throw new InvalidDataException("埋め込み画像を読み込めません。", exception);
+                throw new InvalidDataException("埋め込み画像を読み込めません。", ex);
             }
         }
     }
