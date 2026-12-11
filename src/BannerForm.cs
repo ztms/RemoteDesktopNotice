@@ -76,88 +76,6 @@ class BannerForm : Form
         }
     }
 
-    protected override bool ShowWithoutActivation
-    {
-        get { return true; }
-    }
-
-    // 接続中になったときに呼ばれる。
-    public void Wake()
-    {
-        wakeTickCount = unchecked((uint)Environment.TickCount);
-        isJustWaked = true;
-        RefreshVisibility();
-        if (!timer.Enabled) timer.Start();
-    }
-
-    public void Sleep()
-    {
-        if (timer.Enabled) timer.Stop();
-        if (Visible) HideBanner();
-        isJustWaked = false;
-    }
-
-    // レイヤードウィンドウの内容を画像で置き換える。OnPaint は使われない。
-    void PaintBitmap()
-    {
-        var hDC = GetDC(IntPtr.Zero);
-        var hMemDC = CreateCompatibleDC(hDC);
-        var hBitmap = bitmap.GetHbitmap(Color.FromArgb(0));
-        var hOld = SelectObject(hMemDC, hBitmap);
-        try
-        {
-            var location = new POINT(Left, Top);
-            var size = new SIZE(bitmap.Width, bitmap.Height);
-            var source = new POINT(0, 0);
-            var blend = new BLENDFUNCTION();
-            blend.BlendOp = AC_SRC_OVER;
-            blend.SourceConstantAlpha = 255;
-            blend.AlphaFormat = AC_SRC_ALPHA;
-
-            UpdateLayeredWindow(Handle, hDC, ref location, ref size, hMemDC, ref source, 0, ref blend, ULW_ALPHA);
-        }
-        finally
-        {
-            SelectObject(hMemDC, hOld);
-            DeleteObject(hBitmap);
-            DeleteDC(hMemDC);
-            ReleaseDC(IntPtr.Zero, hDC);
-        }
-    }
-
-    void RefreshVisibility()
-    {
-        // トレイポップアップ表示中はバナーも表示して結びつきを明示する
-        if (tray.IsPopupVisible)
-        {
-            if (!Visible) ShowBanner(false);
-            return;
-        }
-
-        if (!IsJustWaked() && !IsIdleEnough())
-        {
-            if (Visible) HideBanner();
-            return;
-        }
-
-        if (!Visible) ShowBanner(true);
-    }
-
-    void ShowBanner(bool toTop)
-    {
-        PaintBitmap();
-        Position();
-        Show();
-
-        if (toTop) BringToTopMost();
-    }
-
-    void HideBanner()
-    {
-        Hide();
-        LoadBitmap();
-    }
-
     protected override void WndProc(ref Message m)
     {
         if (m.Msg == WM_QUERYENDSESSION)
@@ -205,11 +123,80 @@ class BannerForm : Form
         base.OnHandleDestroyed(e);
     }
 
+    protected override bool ShowWithoutActivation
+    {
+        get { return true; }
+    }
+
+    // 注意喚起バナー表示活動を開始
+    public void Wake()
+    {
+        wakeTickCount = unchecked((uint)Environment.TickCount);
+        isJustWaked = true;
+        RefreshVisibility();
+        if (!timer.Enabled) timer.Start();
+    }
+
+    // 活動を休眠
+    public void Sleep()
+    {
+        if (timer.Enabled) timer.Stop();
+        if (Visible) HideBanner();
+        isJustWaked = false;
+    }
+
+    // 入力監視タイマー処理
     void OnTimerTick(object sender, EventArgs e)
     {
         RefreshVisibility();
     }
 
+    void RefreshVisibility()
+    {
+        // トレイポップアップ表示中はバナーも表示して結びつきを明示する
+        if (tray.IsPopupVisible)
+        {
+            if (!Visible) ShowBanner(false);
+            return;
+        }
+
+        if (IsJustWaked() || IsIdleEnough())
+        {
+            if (!Visible) ShowBanner(true);
+            return;
+        }
+
+        if (Visible) HideBanner();
+    }
+
+    void ShowBanner(bool toTop)
+    {
+        PaintBitmap();
+        Position();
+        Show();
+
+        if (toTop) BringToTopMost();
+    }
+
+    void HideBanner()
+    {
+        Hide();
+        LoadBitmap();
+    }
+
+    // バナー表示活動を開始したばかりかどうか
+    // 期限切れでフラグを下ろすため、TickCount が一周しても再び真になることはない。
+    bool IsJustWaked()
+    {
+        if (!isJustWaked) return false;
+
+        var time = unchecked((uint)Environment.TickCount - wakeTickCount);
+        if (time < Setting.Banner_Show_Wake_Milliseconds) return true;
+
+        return isJustWaked = false;
+    }
+
+    // ユーザー入力が一定時間ないかどうか
     bool IsIdleEnough()
     {
         var info = new LASTINPUTINFO();
@@ -221,24 +208,13 @@ class BannerForm : Form
         return time >= Setting.Banner_Show_Idle_Milliseconds;
     }
 
-    // 期限切れでフラグを下ろすため、TickCount が一周しても再び真になることはない。
-    bool IsJustWaked()
-    {
-        if (!isJustWaked) return false;
-
-        var time = unchecked((uint)Environment.TickCount - wakeTickCount);
-        if (time < Setting.Banner_Show_Wake_Milliseconds) return true;
-
-        isJustWaked = false;
-        return false;
-    }
-
-    // 非表示中は最前面である必要がないため、表示時にだけ最前面へ移動する。
+    // 最前面へ移動
     void BringToTopMost()
     {
         SetWindowPos(Handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
     }
 
+    // ディスプレイが変わったら再配置
     void OnDisplaySettingsChanged(object sender, EventArgs e)
     {
         if (IsDisposed || !IsHandleCreated) return;
@@ -252,7 +228,6 @@ class BannerForm : Form
         RepositionIfVisible();
     }
 
-    // 非表示中は次回表示時に位置を計算するため不要。
     void RepositionIfVisible()
     {
         if (Visible) Position();
@@ -400,6 +375,34 @@ class BannerForm : Form
             {
                 throw new InvalidDataException("埋め込み画像を読み込めません。", ex);
             }
+        }
+    }
+
+    // バナー画像をウィンドウに描画する（画像の透明度も反映されるレイヤードウィンドウ）
+    void PaintBitmap()
+    {
+        var hDC = GetDC(IntPtr.Zero);
+        var hMemDC = CreateCompatibleDC(hDC);
+        var hBitmap = bitmap.GetHbitmap(Color.FromArgb(0));
+        var hOld = SelectObject(hMemDC, hBitmap);
+        try
+        {
+            var location = new POINT(Left, Top);
+            var size = new SIZE(bitmap.Width, bitmap.Height);
+            var source = new POINT(0, 0);
+            var blend = new BLENDFUNCTION();
+            blend.BlendOp = AC_SRC_OVER;
+            blend.SourceConstantAlpha = 255;
+            blend.AlphaFormat = AC_SRC_ALPHA;
+
+            UpdateLayeredWindow(Handle, hDC, ref location, ref size, hMemDC, ref source, 0, ref blend, ULW_ALPHA);
+        }
+        finally
+        {
+            SelectObject(hMemDC, hOld);
+            DeleteObject(hBitmap);
+            DeleteDC(hMemDC);
+            ReleaseDC(IntPtr.Zero, hDC);
         }
     }
 
