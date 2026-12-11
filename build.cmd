@@ -3,7 +3,8 @@ chcp 65001 >nul
 setlocal
 
 set "OUTPUT_EXE=リモートデスクトップ接続中.exe"
-set "BANNER=assets\Banner.png"
+set "BANNER01=assets\Banner01.png"
+set "BANNER02=assets\Banner02.png"
 set "ICON_FILE=assets\App.ico"
 set "MANIFEST_FILE=app.manifest"
 set "BUILD_TIMESTAMP_FILE="
@@ -15,13 +16,6 @@ if not exist "%CSC%" (
     echo.
     echo On a 32-bit Windows installation, try:
     echo %WINDIR%\Microsoft.NET\Framework\v4.0.30319\csc.exe
-    pause
-    exit /b 1
-)
-
-if not exist "%~dp0%BANNER%" (
-    echo Banner image was not found:
-    echo %~dp0%BANNER%
     pause
     exit /b 1
 )
@@ -54,7 +48,8 @@ if errorlevel 1 (
  /reference:System.Windows.Forms.dll ^
  /win32icon:"%~dp0%ICON_FILE%" ^
  /win32manifest:"%~dp0%MANIFEST_FILE%" ^
- /resource:"%~dp0%BANNER%",Banner ^
+ /resource:"%~dp0%BANNER01%",Banner01 ^
+ /resource:"%~dp0%BANNER02%",Banner02 ^
  /resource:"%BUILD_TIMESTAMP_FILE%",BuildTimestamp ^
  /out:"%~dp0%OUTPUT_EXE%" ^
  "%~dp0src\*.cs"

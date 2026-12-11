@@ -8,7 +8,11 @@ using Microsoft.Win32;
 
 class BannerForm : Form
 {
-    const string BannerResource = "Banner";
+    static string[] BannerResources = new string[]
+    {
+        "Banner01",
+        "Banner02"
+    };
 
     const int WM_WTSSESSION_CHANGE = 0x02B1;
     const int WM_QUERYENDSESSION = 0x0011;
@@ -35,6 +39,7 @@ class BannerForm : Form
     uint wakeTickCount;
     bool isJustWaked;
     bool notificationRegistered;
+    int bannerIndex;
 
     public event Action<CancelEventArgs> ShutdownOrRestartRequested;
     public event Action WTSSessionChanged;
@@ -50,7 +55,7 @@ class BannerForm : Form
         StartPosition = FormStartPosition.Manual;
         ShowInTaskbar = false;
 
-        image = LoadImage();
+        image = LoadImage(BannerResources[0]);
         Size = image.Size;
         CreateHandle();
 
@@ -130,8 +135,10 @@ class BannerForm : Form
         {
             if (!Visible)
             {
+                LoadNextBanner();
                 Position();
                 Show();
+                UpdateLayeredImage();
             }
             return;
         }
@@ -144,8 +151,10 @@ class BannerForm : Form
 
         if (!Visible)
         {
+            LoadNextBanner();
             Position();
             Show();
+            UpdateLayeredImage();
             BringToTopMost();
         }
     }
@@ -266,12 +275,22 @@ class BannerForm : Form
         Location = new Point(x, y);
     }
 
-    static Bitmap LoadImage()
+    void LoadNextBanner()
     {
-        var stream = typeof(BannerForm).Assembly.GetManifestResourceStream(BannerResource);
+        bannerIndex = (bannerIndex + 1) % BannerResources.Length;
+        var newImage = LoadImage(BannerResources[bannerIndex]);
+        var oldImage = image;
+        image = newImage;
+        Size = image.Size;
+        oldImage.Dispose();
+    }
+
+    static Bitmap LoadImage(string resource)
+    {
+        var stream = typeof(BannerForm).Assembly.GetManifestResourceStream(resource);
         if (stream == null)
         {
-            throw new InvalidDataException("埋め込み画像リソースが見つかりません: " + BannerResource);
+            throw new InvalidDataException("埋め込み画像リソースが見つかりません: " + resource);
         }
 
         using (stream)
