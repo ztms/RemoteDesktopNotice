@@ -31,12 +31,12 @@ class BannerForm : Form
     static readonly uint LastInputInfoSize = (uint)Marshal.SizeOf(typeof(LASTINPUTINFO));
 
     Timer timer;
-    Bitmap image;
+    Bitmap bitmap;
     TrayIcon tray;
     uint wakeTickCount;
     bool isJustWaked;
     bool notificationRegistered;
-    int bannerIndex;
+    int userBannerIndex;
     bool imageDirErrorNotified;
     HashSet<string> imageLoadErrorsNotified = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
@@ -54,7 +54,7 @@ class BannerForm : Form
         StartPosition = FormStartPosition.Manual;
         ShowInTaskbar = false;
 
-        RefreshImage();
+        LoadBitmap();
         CreateHandle();
 
         timer = new Timer();
@@ -99,30 +99,30 @@ class BannerForm : Form
     }
 
     // レイヤードウィンドウの内容を画像で置き換える。OnPaint は使われない。
-    void UpdateLayeredImage()
+    void PaintBitmap()
     {
-        var screenDc = GetDC(IntPtr.Zero);
-        var memoryDc = CreateCompatibleDC(screenDc);
-        var bitmap = image.GetHbitmap(Color.FromArgb(0));
-        var oldBitmap = SelectObject(memoryDc, bitmap);
+        var hDC = GetDC(IntPtr.Zero);
+        var hMemDC = CreateCompatibleDC(hDC);
+        var hBitmap = bitmap.GetHbitmap(Color.FromArgb(0));
+        var hOld = SelectObject(hMemDC, hBitmap);
         try
         {
             var location = new POINT(Left, Top);
-            var size = new SIZE(image.Width, image.Height);
+            var size = new SIZE(bitmap.Width, bitmap.Height);
             var source = new POINT(0, 0);
             var blend = new BLENDFUNCTION();
             blend.BlendOp = AC_SRC_OVER;
             blend.SourceConstantAlpha = 255;
             blend.AlphaFormat = AC_SRC_ALPHA;
 
-            UpdateLayeredWindow(Handle, screenDc, ref location, ref size, memoryDc, ref source, 0, ref blend, ULW_ALPHA);
+            UpdateLayeredWindow(Handle, hDC, ref location, ref size, hMemDC, ref source, 0, ref blend, ULW_ALPHA);
         }
         finally
         {
-            SelectObject(memoryDc, oldBitmap);
-            DeleteObject(bitmap);
-            DeleteDC(memoryDc);
-            ReleaseDC(IntPtr.Zero, screenDc);
+            SelectObject(hMemDC, hOld);
+            DeleteObject(hBitmap);
+            DeleteDC(hMemDC);
+            ReleaseDC(IntPtr.Zero, hDC);
         }
     }
 
@@ -150,19 +150,19 @@ class BannerForm : Form
         }
     }
 
-    void ShowBanner(bool bringToTopMost)
+    void ShowBanner(bool toTop)
     {
+        PaintBitmap();
         Position();
         Show();
-        UpdateLayeredImage();
 
-        if (bringToTopMost) BringToTopMost();
+        if (toTop) BringToTopMost();
     }
 
     void HideBanner()
     {
         Hide();
-        RefreshImage();
+        LoadBitmap();
     }
 
     protected override void WndProc(ref Message m)
@@ -197,7 +197,7 @@ class BannerForm : Form
     protected override void OnHandleCreated(EventArgs e)
     {
         base.OnHandleCreated(e);
-        UpdateLayeredImage();
+        PaintBitmap();
         notificationRegistered = WTSRegisterSessionNotification(Handle, NOTIFY_FOR_THIS_SESSION);
     }
 
@@ -281,7 +281,25 @@ class BannerForm : Form
         Location = new Point(x, y);
     }
 
-    void RefreshImage()
+    void LoadBitmap()
+    {
+        Bitmap newBitmap = LoadUserBannerBitmap();
+        if (newBitmap != null)
+        {
+            if (bitmap != null) bitmap.Dispose();
+            bitmap = newBitmap;
+            Size = bitmap.Size;
+            return;
+        }
+
+        if (bitmap == null)
+        {
+            bitmap = LoadResourceBitmap(BannerResource);
+            Size = bitmap.Size;
+        }
+    }
+
+    Bitmap LoadUserBannerBitmap()
     {
         var dir = Path.GetDirectoryName(Application.ExecutablePath);
         var basename = Path.GetFileNameWithoutExtension(Application.ExecutablePath);
@@ -321,53 +339,42 @@ class BannerForm : Form
                     return StringComparer.OrdinalIgnoreCase.Compare(Path.GetFileName(s1), Path.GetFileName(s2));
                 });
 
-                var index = bannerIndex % banners.Length;
-                Bitmap newImage = null;
+                var banner = banners[userBannerIndex % banners.Length];
+                Bitmap bitmap = null;
                 try
                 {
-                    using (var source = Image.FromFile(banners[index]))
-                    {
-                        newImage = new Bitmap(source);
-                    }
+                    using (var image = Image.FromFile(banner)) bitmap = new Bitmap(image);
                 }
                 catch (ArgumentException ex)
                 {
-                    NotifyImageLoadError(banners[index], ex);
+                    NotifyImageLoadError(banner, ex);
                 }
                 catch (IOException ex)
                 {
-                    NotifyImageLoadError(banners[index], ex);
+                    NotifyImageLoadError(banner, ex);
                 }
                 catch (UnauthorizedAccessException ex)
                 {
-                    NotifyImageLoadError(banners[index], ex);
+                    NotifyImageLoadError(banner, ex);
                 }
                 catch (OutOfMemoryException ex)
                 {
-                    NotifyImageLoadError(banners[index], ex);
+                    NotifyImageLoadError(banner, ex);
                 }
                 catch (ExternalException ex)
                 {
-                    NotifyImageLoadError(banners[index], ex);
+                    NotifyImageLoadError(banner, ex);
                 }
 
-                if (newImage != null)
+                if (bitmap != null)
                 {
-                    var oldImage = image;
-                    image = newImage;
-                    Size = image.Size;
-                    if (oldImage != null) oldImage.Dispose();
-                    bannerIndex++;
-                    return;
+                    userBannerIndex++;
+                    return bitmap;
                 }
             }
         }
 
-        if (image == null)
-        {
-            image = LoadImage(BannerResource);
-            Size = image.Size;
-        }
+        return null;
     }
 
     void NotifyImageDirectoryError(string directory, Exception ex)
@@ -387,7 +394,7 @@ class BannerForm : Form
         MessageBox.Show(this, message, "バナー画像の読み込みエラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
 
-    static Bitmap LoadImage(string resource)
+    static Bitmap LoadResourceBitmap(string resource)
     {
         var stream = typeof(BannerForm).Assembly.GetManifestResourceStream(resource);
         if (stream == null)
@@ -425,7 +432,7 @@ class BannerForm : Form
                 timer.Dispose();
             }
 
-            image.Dispose();
+            if (bitmap != null) bitmap.Dispose();
         }
 
         base.Dispose(disposing);
