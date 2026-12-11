@@ -1,21 +1,16 @@
 using System;
 using System.Drawing;
-using System.IO;
 using System.Diagnostics;
 using System.Windows.Forms;
 
 class TrayPopupForm : Form
 {
-    const string BuildTimestampResourceName = "BuildTimestamp";
-
     Label headline;
     Label status;
-    Label timestamp;
     Button exitButton;
     Color borderColor = Color.FromArgb(190, 190, 190);
     Font baseFont;
     Font statusFont;
-    Font timestampFont;
     Stopwatch deactivationTimer = Stopwatch.StartNew();
     bool hasDeactivated;
 
@@ -35,7 +30,6 @@ class TrayPopupForm : Form
 
         Font = baseFont = new Font("Yu Gothic UI", Font.Size, FontStyle.Regular);
         statusFont = new Font(baseFont.FontFamily, baseFont.Size + 5f, FontStyle.Bold);
-        timestampFont = new Font("Consolas", Math.Max(7.5f, baseFont.Size - 1.5f), FontStyle.Regular);
 
         headline = new Label();
         headline.AutoSize = true;
@@ -51,15 +45,6 @@ class TrayPopupForm : Form
         status.Anchor = AnchorStyles.None;
         status.Margin = new Padding(0, 0, 0, 10);
 
-        timestamp = new Label();
-        timestamp.AutoSize = true;
-        timestamp.Font = timestampFont;
-        timestamp.Text = string.Format(Setting.Tray_BuildTimestamp_Format, LoadBuildTimestamp());
-        timestamp.TextAlign = ContentAlignment.MiddleCenter;
-        timestamp.Anchor = AnchorStyles.None;
-        timestamp.Margin = new Padding(0, 0, 0, 12);
-        timestamp.ForeColor = SystemColors.GrayText;
-
         headline.ForeColor = SystemColors.GrayText;
 
         exitButton = new Button();
@@ -74,7 +59,7 @@ class TrayPopupForm : Form
         exitButton.Padding = new Padding(9, 1, 9, 1);
         exitButton.MinimumSize = new Size(80, 26);
         exitButton.Anchor = AnchorStyles.None;
-        exitButton.Margin = new Padding(0);
+        exitButton.Margin = new Padding(4);
         exitButton.Click += delegate
         {
             Hide();
@@ -87,11 +72,10 @@ class TrayPopupForm : Form
         layout.AutoSize = true;
         layout.AutoSizeMode = AutoSizeMode.GrowAndShrink;
         layout.ColumnCount = 1;
-        layout.RowCount = 4;
+        layout.RowCount = 3;
         layout.Controls.Add(headline, 0, 0);
         layout.Controls.Add(status, 0, 1);
-        layout.Controls.Add(timestamp, 0, 2);
-        layout.Controls.Add(exitButton, 0, 3);
+        layout.Controls.Add(exitButton, 0, 2);
         Controls.Add(layout);
 
         Deactivate += delegate
@@ -165,29 +149,7 @@ class TrayPopupForm : Form
         {
             baseFont.Dispose();
             statusFont.Dispose();
-            timestampFont.Dispose();
         }
         base.Dispose(disposing);
-    }
-
-    static string LoadBuildTimestamp()
-    {
-        var stream = typeof(TrayPopupForm).Assembly.GetManifestResourceStream(BuildTimestampResourceName);
-        if (stream == null)
-        {
-            throw new InvalidDataException("ビルド日時リソースが見つかりません: " + BuildTimestampResourceName);
-        }
-
-        using (stream)
-        using (var reader = new StreamReader(stream))
-        {
-            var timestamp = reader.ReadToEnd();
-            if (string.IsNullOrWhiteSpace(timestamp))
-            {
-                throw new InvalidDataException("ビルド日時リソースが空です。");
-            }
-
-            return timestamp;
-        }
     }
 }

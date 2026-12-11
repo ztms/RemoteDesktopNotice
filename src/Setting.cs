@@ -7,7 +7,6 @@ class Setting
 
     public const string Tray_Headline = "リモートデスクトップ接続中\nかどうか監視しています";
     public const string Tray_ExitButton = "終了する";
-    public const string Tray_BuildTimestamp_Format = "built at\n{0} UTC";
 
     public const string WTSSession_Unknown_Text = "不明";
     public static Color WTSSession_Unknown_Color = Color.Firebrick;

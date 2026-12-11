@@ -6,7 +6,6 @@ set "OUTPUT_EXE=リモートデスクトップ接続中.exe"
 set "ICON_FILE=assets\App.ico"
 set "BANNER_FILE=assets\Banner.png"
 set "MANIFEST_FILE=app.manifest"
-set "BUILD_TIMESTAMP_FILE="
 set "CSC=%WINDIR%\Microsoft.NET\Framework64\v4.0.30319\csc.exe"
 
 if not exist "%CSC%" (
@@ -19,14 +18,6 @@ if not exist "%CSC%" (
     exit /b 1
 )
 
-for /f "usebackq delims=" %%I in (`powershell.exe -NoProfile -NonInteractive -Command "$ErrorActionPreference = 'Stop'; $stampFile = [System.IO.Path]::GetTempFileName(); $stamp = [System.DateTime]::UtcNow.ToString('yyyy-MM-dd HH:mm:ss', [System.Globalization.CultureInfo]::InvariantCulture); [System.IO.File]::WriteAllText($stampFile, $stamp, [System.Text.Encoding]::ASCII); [System.Console]::Out.Write($stampFile)"`) do set "BUILD_TIMESTAMP_FILE=%%I"
-if errorlevel 1 (
-    echo Failed to create build timestamp.
-    if exist "%BUILD_TIMESTAMP_FILE%" del /q "%BUILD_TIMESTAMP_FILE%" >nul 2>&1
-    pause
-    exit /b 1
-)
-
 "%CSC%" /nologo /target:winexe /platform:anycpu ^
  /reference:System.dll ^
  /reference:System.Drawing.dll ^
@@ -34,19 +25,15 @@ if errorlevel 1 (
  /win32icon:"%~dp0%ICON_FILE%" ^
  /win32manifest:"%~dp0%MANIFEST_FILE%" ^
  /resource:"%~dp0%BANNER_FILE%",Banner ^
- /resource:"%BUILD_TIMESTAMP_FILE%",BuildTimestamp ^
  /out:"%~dp0%OUTPUT_EXE%" ^
  "%~dp0src\*.cs"
 
 if errorlevel 1 (
     echo.
     echo Build failed.
-    del /q "%BUILD_TIMESTAMP_FILE%" >nul 2>&1
     pause
     exit /b 1
 )
-
-del /q "%BUILD_TIMESTAMP_FILE%" >nul 2>&1
 
 echo.
 echo Build succeeded: %OUTPUT_EXE%
