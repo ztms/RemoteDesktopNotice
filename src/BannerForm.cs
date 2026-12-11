@@ -37,8 +37,7 @@ class BannerForm : Form
     bool isJustWaked;
     bool notificationRegistered;
     int userBannerIndex;
-    bool imageDirErrorNotified;
-    HashSet<string> imageLoadErrorsNotified = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
+    HashSet<string> firstUserBannerError = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 
     public event Action<CancelEventArgs> ShutdownOrRestartRequested;
     public event Action WTSSessionChanged;
@@ -131,10 +130,7 @@ class BannerForm : Form
         // トレイポップアップ表示中はバナーも表示して結びつきを明示する
         if (tray.IsPopupVisible)
         {
-            if (!Visible)
-            {
-                ShowBanner(false);
-            }
+            if (!Visible) ShowBanner(false);
             return;
         }
 
@@ -144,10 +140,7 @@ class BannerForm : Form
             return;
         }
 
-        if (!Visible)
-        {
-            ShowBanner(true);
-        }
+        if (!Visible) ShowBanner(true);
     }
 
     void ShowBanner(bool toTop)
@@ -324,11 +317,11 @@ class BannerForm : Form
             }
             catch (IOException ex)
             {
-                NotifyImageDirectoryError(imageDir, ex);
+                UserBannerError(ex, imageDir);
             }
             catch (UnauthorizedAccessException ex)
             {
-                NotifyImageDirectoryError(imageDir, ex);
+                UserBannerError(ex, imageDir);
             }
 
             if (files.Count > 0)
@@ -347,23 +340,23 @@ class BannerForm : Form
                 }
                 catch (ArgumentException ex)
                 {
-                    NotifyImageLoadError(banner, ex);
+                    UserBannerError(ex, banner);
                 }
                 catch (IOException ex)
                 {
-                    NotifyImageLoadError(banner, ex);
+                    UserBannerError(ex, banner);
                 }
                 catch (UnauthorizedAccessException ex)
                 {
-                    NotifyImageLoadError(banner, ex);
+                    UserBannerError(ex, banner);
                 }
                 catch (OutOfMemoryException ex)
                 {
-                    NotifyImageLoadError(banner, ex);
+                    UserBannerError(ex, banner);
                 }
                 catch (ExternalException ex)
                 {
-                    NotifyImageLoadError(banner, ex);
+                    UserBannerError(ex, banner);
                 }
 
                 if (bitmap != null)
@@ -377,20 +370,11 @@ class BannerForm : Form
         return null;
     }
 
-    void NotifyImageDirectoryError(string directory, Exception ex)
+    void UserBannerError(Exception ex, string key)
     {
-        if (imageDirErrorNotified) return;
-        imageDirErrorNotified = true;
+        if (!firstUserBannerError.Add(key)) return;
 
-        var message = "バナー画像フォルダを読み込めませんでした。\n\n" + directory + "\n\n" + ex.Message;
-        MessageBox.Show(this, message, "バナー画像フォルダの読み込みエラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
-    }
-
-    void NotifyImageLoadError(string file, Exception ex)
-    {
-        if (!imageLoadErrorsNotified.Add(file)) return;
-
-        var message = "バナー画像を読み込めませんでした。\n\n" + file + "\n\n" + ex.Message;
+        var message = "バナー画像を読み込めませんでした。\n\n" + key + "\n\n" + ex.Message;
         MessageBox.Show(this, message, "バナー画像の読み込みエラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
     }
 
