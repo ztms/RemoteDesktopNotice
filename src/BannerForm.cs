@@ -53,14 +53,15 @@ class BannerForm : Form
         StartPosition = FormStartPosition.Manual;
         ShowInTaskbar = false;
 
-        LoadBitmap();
-        CreateHandle();
-
         timer = new Timer();
         timer.Interval = Setting.UserInput_Polling_Milliseconds;
         timer.Tick += OnTimerTick;
 
         SystemEvents.DisplaySettingsChanged += OnDisplaySettingsChanged;
+
+        CreateHandle();
+        LoadBitmap();
+        PaintBitmap();
     }
 
     protected override CreateParams CreateParams
@@ -73,6 +74,23 @@ class BannerForm : Form
             cp.ExStyle |= WS_EX_LAYERED; // 画像の透明・半透明部分をデスクトップと合成するためレイヤードウィンドウに
             return cp;
         }
+    }
+
+    protected override void OnHandleCreated(EventArgs e)
+    {
+        base.OnHandleCreated(e);
+        notificationRegistered = WTSRegisterSessionNotification(Handle, NOTIFY_FOR_THIS_SESSION);
+    }
+
+    protected override void OnHandleDestroyed(EventArgs e)
+    {
+        if (notificationRegistered)
+        {
+            WTSUnRegisterSessionNotification(Handle);
+            notificationRegistered = false;
+        }
+
+        base.OnHandleDestroyed(e);
     }
 
     protected override void WndProc(ref Message m)
@@ -103,24 +121,6 @@ class BannerForm : Form
         }
 
         base.WndProc(ref m);
-    }
-
-    protected override void OnHandleCreated(EventArgs e)
-    {
-        base.OnHandleCreated(e);
-        PaintBitmap();
-        notificationRegistered = WTSRegisterSessionNotification(Handle, NOTIFY_FOR_THIS_SESSION);
-    }
-
-    protected override void OnHandleDestroyed(EventArgs e)
-    {
-        if (notificationRegistered)
-        {
-            WTSUnRegisterSessionNotification(Handle);
-            notificationRegistered = false;
-        }
-
-        base.OnHandleDestroyed(e);
     }
 
     // フォーカスを奪わずに表示する
