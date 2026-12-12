@@ -46,7 +46,7 @@ class BannerForm : Form
     {
         this.tray = tray;
 
-        // タイトルとアイコンは、シャットダウン保留時にWindowsが表示するアプリ名・アイコンとして使われる。
+        // タイトルとアイコンは、シャットダウン保留時にWindowsが表示するアプリ名・アイコンとして使われる
         Text = Path.GetFileNameWithoutExtension(Application.ExecutablePath);
         Icon = Icon.ExtractAssociatedIcon(Application.ExecutablePath);
         FormBorderStyle = FormBorderStyle.None;
@@ -69,9 +69,8 @@ class BannerForm : Form
         {
             var cp = base.CreateParams;
             cp.ExStyle |= WS_EX_TOOLWINDOW;
-            cp.ExStyle |= WS_EX_NOACTIVATE;
-            // 画像の透明・半透明部分をデスクトップと合成して表示するため、レイヤードウィンドウにする。
-            cp.ExStyle |= WS_EX_LAYERED;
+            cp.ExStyle |= WS_EX_NOACTIVATE; // フォーカスを奪わない
+            cp.ExStyle |= WS_EX_LAYERED; // 画像の透明・半透明部分をデスクトップと合成するためレイヤードウィンドウに
             return cp;
         }
     }
@@ -80,6 +79,7 @@ class BannerForm : Form
     {
         if (m.Msg == WM_QUERYENDSESSION)
         {
+            // シャットダウンまたは再起動要求
             if ((m.LParam.ToInt64() & (ENDSESSION_CLOSEAPP | ENDSESSION_LOGOFF)) == 0)
             {
                 var handler = ShutdownOrRestartRequested;
@@ -123,6 +123,7 @@ class BannerForm : Form
         base.OnHandleDestroyed(e);
     }
 
+    // フォーカスを奪わずに表示する
     protected override bool ShowWithoutActivation
     {
         get { return true; }
@@ -210,7 +211,7 @@ class BannerForm : Form
         return time >= Setting.Banner_Show_Idle_Milliseconds;
     }
 
-    // 最前面へ
+    // 最前面へ（フォーカスは奪わない）
     void BringToTopMost()
     {
         SetWindowPos(Handle, HWND_TOPMOST, 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE);
@@ -357,26 +358,9 @@ class BannerForm : Form
 
     static Bitmap LoadResourceBitmap(string resource)
     {
-        var stream = typeof(BannerForm).Assembly.GetManifestResourceStream(resource);
-        if (stream == null)
+        using (var stream = typeof(BannerForm).Assembly.GetManifestResourceStream(resource))
         {
-            throw new InvalidDataException("埋め込み画像リソースが見つかりません: " + resource);
-        }
-
-        using (stream)
-        {
-            try
-            {
-                using (var image = Image.FromStream(stream)) return new Bitmap(image);
-            }
-            catch (ArgumentException ex)
-            {
-                throw new InvalidDataException("埋め込み画像を読み込めません。", ex);
-            }
-            catch (OutOfMemoryException ex)
-            {
-                throw new InvalidDataException("埋め込み画像を読み込めません。", ex);
-            }
+            using (var image = Image.FromStream(stream)) return new Bitmap(image);
         }
     }
 

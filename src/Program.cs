@@ -32,19 +32,7 @@ class Program
 
             Application.EnableVisualStyles();
             Application.SetCompatibleTextRenderingDefault(false);
-
-            MainContext context;
-            try
-            {
-                context = new MainContext();
-            }
-            catch (InvalidDataException exception)
-            {
-                MessageBox.Show(exception.Message, "起動エラー", MessageBoxButtons.OK, MessageBoxIcon.Error);
-                return;
-            }
-
-            Application.Run(context);
+            Application.Run(new MainContext());
         }
     }
 }

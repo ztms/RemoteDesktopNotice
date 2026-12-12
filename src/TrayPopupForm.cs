@@ -12,7 +12,6 @@ class TrayPopupForm : Form
     Font baseFont;
     Font statusFont;
     Stopwatch deactivationTimer = Stopwatch.StartNew();
-    bool hasDeactivated;
 
     public event Action ExitClicked;
 
@@ -80,7 +79,6 @@ class TrayPopupForm : Form
 
         Deactivate += delegate
         {
-            hasDeactivated = true;
             deactivationTimer.Restart();
             Hide();
         };
@@ -92,7 +90,7 @@ class TrayPopupForm : Form
 
     public bool IsJustDeactivated()
     {
-        return hasDeactivated && deactivationTimer.ElapsedMilliseconds < Setting.Tray_ReopenGuard_Milliseconds;
+        return deactivationTimer.ElapsedMilliseconds < Setting.Tray_ReopenGuard_Milliseconds;
     }
 
     void OnExitRequested()

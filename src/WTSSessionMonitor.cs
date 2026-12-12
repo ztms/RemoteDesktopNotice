@@ -11,7 +11,7 @@ class WTSSessionMonitor : IDisposable
     const uint WTS_CURRENT_SESSION = 0xFFFFFFFF;
 
     // 状態変化は WM_WTSSESSION_CHANGE で通知されるが、ログオン直後はサービス未起動で
-    // WTSRegisterSessionNotification が失敗することがあるため、保険としてポーリングも行う。
+    // WTSRegisterSessionNotification が失敗することがあるため保険としてポーリングも行う
     Timer timer;
     WTSSessionState lastKnownState = WTSSessionState.Unknown;
 
@@ -25,20 +25,20 @@ class WTSSessionMonitor : IDisposable
         timer.Start();
     }
 
-    // 取得に失敗した場合（Unknown）は直前の既知の状態を維持する。
-    public WTSSessionState LastKnownState
-    {
-        get { return lastKnownState; }
-    }
-
-    public void RefreshState()
+    // 最新状態取得
+    // 取得に失敗した場合（Unknown）は直前の既知の状態を返す
+    public WTSSessionState RefreshState()
     {
         var state = Program.IsForceRemote() ? WTSSessionState.ActiveRemote : GetSystemState();
-        if (state == WTSSessionState.Unknown || state == lastKnownState) return;
 
-        lastKnownState = state;
-        var handler = StateRefreshed;
-        if (handler != null) handler(state);
+        if (state != WTSSessionState.Unknown && state != lastKnownState)
+        {
+            lastKnownState = state;
+            var handler = StateRefreshed;
+            if (handler != null) handler(state);
+        }
+
+        return lastKnownState;
     }
 
     void OnTimerTick(object sender, EventArgs e)

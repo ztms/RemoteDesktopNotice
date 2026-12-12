@@ -83,7 +83,7 @@ class TrayIcon : IDisposable
             return;
         }
 
-        // アイコンのクリックでポップアップが非アクティブになり閉じた直後なら、開き直さない。
+        // ポップアップ閉じた直後は開き直さない
         if (popup.IsJustDeactivated()) return;
 
         popup.ShowAtCursor();

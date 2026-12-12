@@ -47,12 +47,11 @@ class MainContext : ApplicationContext
 
     void OnShutdownOrRestartRequested(CancelEventArgs e)
     {
-        // 最新の状態を反映（変化があればバナーやブロック理由もイベント経由で更新される）
-        monitor.RefreshState();
-        if (monitor.LastKnownState != WTSSessionState.ActiveRemote) return;
-
-        SetShutdownBlockReason(WTSSessionState.ActiveRemote);
-        e.Cancel = true;
+        if (monitor.RefreshState() == WTSSessionState.ActiveRemote)
+        {
+            SetShutdownBlockReason(WTSSessionState.ActiveRemote);
+            e.Cancel = true;
+        }
     }
 
     void OnWTSSessionStateRefreshed(WTSSessionState state)
