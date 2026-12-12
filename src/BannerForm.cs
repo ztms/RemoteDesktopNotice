@@ -218,10 +218,9 @@ class BannerForm : Form
     }
 
     // ディスプレイが変わったら再配置
+    // SystemEvents は別スレッドから実行される（InvokeRequiredが真になる）可能性があり、その場合は Invoke でUIスレッドへ処理を委譲する必要があるらしい
     void OnDisplaySettingsChanged(object sender, EventArgs e)
     {
-        if (IsDisposed || !IsHandleCreated) return;
-
         if (InvokeRequired)
         {
             BeginInvoke(new Action(RepositionIfVisible));
@@ -233,6 +232,7 @@ class BannerForm : Form
 
     void RepositionIfVisible()
     {
+        if (IsDisposed || !IsHandleCreated) return;
         if (Visible) Position();
     }
 
