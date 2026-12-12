@@ -5,13 +5,13 @@ using System.Windows.Forms;
 
 class TrayPopupForm : Form
 {
+    Font baseFont;
+    Font statusFont;
     Label headline;
     Label status;
     Button exitButton;
     Color borderColor = Color.FromArgb(190, 190, 190);
-    Font baseFont;
-    Font statusFont;
-    Stopwatch deactivationTimer = Stopwatch.StartNew();
+    Stopwatch watch = Stopwatch.StartNew();
 
     public event Action ExitClicked;
 
@@ -42,7 +42,7 @@ class TrayPopupForm : Form
         status.Font = statusFont;
         status.TextAlign = ContentAlignment.MiddleCenter;
         status.Anchor = AnchorStyles.None;
-        status.Margin = new Padding(0, 0, 0, 10);
+        status.Margin = new Padding(0);
 
         headline.ForeColor = SystemColors.GrayText;
 
@@ -55,10 +55,10 @@ class TrayPopupForm : Form
         exitButton.FlatAppearance.MouseOverBackColor = Color.FromArgb(225, 225, 225);
         exitButton.FlatAppearance.MouseDownBackColor = Color.FromArgb(210, 210, 210);
         exitButton.AutoSize = true;
-        exitButton.Padding = new Padding(9, 1, 9, 1);
-        exitButton.MinimumSize = new Size(80, 26);
+        exitButton.Padding = new Padding(0);
+        exitButton.MinimumSize = new Size(80, 25);
         exitButton.Anchor = AnchorStyles.None;
-        exitButton.Margin = new Padding(4);
+        exitButton.Margin = new Padding(0, 25, 0, 0);
         exitButton.Click += delegate
         {
             Hide();
@@ -67,7 +67,7 @@ class TrayPopupForm : Form
 
         var layout = new TableLayoutPanel();
         layout.Dock = DockStyle.Fill;
-        layout.Padding = new Padding(20, 16, 20, 10);
+        layout.Padding = new Padding(15);
         layout.AutoSize = true;
         layout.AutoSizeMode = AutoSizeMode.GrowAndShrink;
         layout.ColumnCount = 1;
@@ -79,7 +79,7 @@ class TrayPopupForm : Form
 
         Deactivate += delegate
         {
-            deactivationTimer.Restart();
+            watch.Restart();
             Hide();
         };
         KeyDown += delegate(object sender, KeyEventArgs e)
@@ -90,7 +90,7 @@ class TrayPopupForm : Form
 
     public bool IsJustDeactivated()
     {
-        return deactivationTimer.ElapsedMilliseconds < Setting.Tray_ReopenGuard_Milliseconds;
+        return watch.ElapsedMilliseconds < Setting.Tray_ReopenGuard_Milliseconds;
     }
 
     void OnExitRequested()
